@@ -80,7 +80,7 @@ function MeasurementHistory({ data }: { data: ProvinceMeasurements }) {
               <FieldLabel htmlFor="station">สถานี</FieldLabel>
               {data.peak && (
                 <FieldDescription>
-                  เกินเกณฑ์ 0.01 mg/L ใน {data.aboveStandard} จาก{" "}
+                  เกินเกณฑ์ 10 µg/L ใน {data.aboveStandard} จาก{" "}
                   {data.quantifiedCount} ค่าที่วัดเป็นตัวเลข
                 </FieldDescription>
               )}
@@ -111,7 +111,7 @@ function MeasurementHistory({ data }: { data: ProvinceMeasurements }) {
           <ItemGroup>
             {pageEntries.map((entry) => (
               <Item
-                key={`${entry.source}/${entry.river}/${entry.station}/${entry.year}/${entry.month}/${entry.round}`}
+                key={entry.id}
                 variant="outline"
               >
                 <ItemContent>
@@ -119,7 +119,8 @@ function MeasurementHistory({ data }: { data: ProvinceMeasurements }) {
                     {entry.station} {entry.river}
                   </ItemTitle>
                   <ItemDescription className="tabular-nums">
-                    {formatMeasurementPeriod(entry)} รอบที่ {entry.round}
+                    {formatMeasurementPeriod(entry)}
+                    {entry.round > 0 ? ` รอบที่ ${entry.round}` : ""}
                   </ItemDescription>
                 </ItemContent>
                 <ItemContent>
@@ -167,6 +168,10 @@ export function ProvinceWaterDetails({ code }: { code: string }) {
   const aboveStandard = level === "risk" || level === "danger";
   const news = getAreaNews(code);
   const [showAllNews, setShowAllNews] = useState(false);
+  const peakRiver =
+    peak && peak.river !== peak.district && peak.river !== "ไม่ระบุแหล่งน้ำ"
+      ? peak.river
+      : undefined;
 
   return (
     <div className="grid gap-5">
@@ -175,7 +180,11 @@ export function ProvinceWaterDetails({ code }: { code: string }) {
           <CardHeader>
             <CardDescription>ผลตรวจสารหนูในน้ำผิวดิน</CardDescription>
             <p className="font-semibold text-3xl tabular-nums">
-              {peak ? formatMeasurement(peak) : "ไม่มีผลตรวจ"}
+              {peak
+                ? formatMeasurement(peak)
+                : data
+                  ? "ไม่มีค่าที่วัดเป็นตัวเลข"
+                  : "ไม่มีผลตรวจ"}
             </p>
             {level && (
               <CardAction>
@@ -199,7 +208,8 @@ export function ProvinceWaterDetails({ code }: { code: string }) {
                   <ItemContent>
                     <ItemDescription>จุดเก็บตัวอย่าง</ItemDescription>
                     <ItemTitle>
-                      {peak.river} แหล่งเก็บ {peak.station}
+                      {peakRiver ? `${peakRiver} ` : ""}แหล่งเก็บ {peak.station}
+                      {peak.district ? ` อ.${peak.district}` : ""}
                     </ItemTitle>
                   </ItemContent>
                 </Item>
@@ -213,6 +223,10 @@ export function ProvinceWaterDetails({ code }: { code: string }) {
             </CardContent>
           )}
         </Card>
+        <p className="text-muted-foreground text-xs">
+          ผลจากชุดข้อมูล arsenic_dataset (น้ำผิวดิน) · ค่าที่รายงานเป็น &lt;
+          หรือ ND ไม่ถูกนับเป็นค่าตัวเลข
+        </p>
       </section>
 
       {aboveStandard && <WaterUseGuide value={peak?.value} />}

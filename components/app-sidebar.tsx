@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/sidebar";
 import {
   formatMeasurement,
+  formatMeasurementPeriod,
   getLevel,
   levels,
   measurementsByProvince,
@@ -82,8 +83,8 @@ function LocalWaterSummary({
               </p>
               {peak ? (
                 <p>
-                  เคยวัดได้สูงสุด {formatMeasurement(peak)} · {peak.month}{" "}
-                  {peak.year}
+                  เคยวัดได้สูงสุด {formatMeasurement(peak)} ·{" "}
+                  {formatMeasurementPeriod(peak)}
                 </p>
               ) : (
                 <p>{data ? "ไม่มีค่าที่วัดเป็นตัวเลขในชุดนี้" : "ไม่มีผลตรวจในชุดข้อมูลนี้"}</p>

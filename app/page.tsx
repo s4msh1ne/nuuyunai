@@ -49,9 +49,13 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { WaterUseGuide } from "@/components/water-use-guide";
 import { getMapStrength } from "@/lib/arsenic-map";
 import {
+  formatMeasurement,
+  formatMeasurementPeriod,
   getLevel,
   levels,
+  type Measurement,
   measurementsByProvince,
+  observations,
 } from "@/lib/arsenic-measurements";
 import provinceBorders from "@/lib/thailand-province-borders.json";
 import mapProvinces from "@/lib/thailand-provinces.json";
@@ -63,6 +67,19 @@ type Province = (typeof mapProvinces)[number];
 const provinces = [...mapProvinces].sort((a, b) =>
   a.name.localeCompare(b.name, "th"),
 );
+const provinceByCode = new Map<string, Province>(
+  mapProvinces.map((province) => [province.code, province]),
+);
+
+// The province outlines use a simple projected coordinate system. These
+// coefficients were fitted against the GeoJSON province bounds so station
+// coordinates from the dataset land on the matching province.
+const toMapPoint = (longitude: number, latitude: number) => ({
+  x: 38.9861969 * longitude - 0.00228633644 * latitude - 3637.13922,
+  y: 0.0165977747 * longitude - 43.0008181 * latitude + 915.963516,
+});
+
+type StationPoint = Measurement & { x: number; y: number };
 const provinceClipShapes = provinces.map(({ code }) => (
   <use clipRule="evenodd" href={`#province-${code}`} key={code} />
 ));
@@ -291,6 +308,12 @@ export default function Home() {
   });
   const [view, setView] = useState(initialView);
   const [isDragging, setIsDragging] = useState(false);
+  const [hoveredStation, setHoveredStation] = useState<{
+    point: StationPoint;
+    x: number;
+    y: number;
+  } | null>(null);
+  const dialogScrollRef = useRef<HTMLDivElement>(null);
   const mapSvg = useRef<SVGSVGElement>(null);
   const provinceLift = useRef<ProvinceLiftHandle>(null);
   const focusFrame = useRef<number | null>(null);
@@ -465,6 +488,32 @@ export default function Home() {
       }),
     [],
   );
+
+  const stationPoints = useMemo(() => {
+    const byStation = new Map<string, StationPoint>();
+    for (const entry of observations) {
+      const { latitude, longitude } = entry;
+      if (latitude === null || longitude === null) continue;
+      const key =
+        entry.stationKey || `${entry.station}:${latitude}:${longitude}`;
+      const current = byStation.get(key);
+      const isBetter =
+        !current ||
+        (entry.value !== null &&
+          (current.value === null || entry.value > current.value)) ||
+        (entry.value === null &&
+          current.value === null &&
+          entry.date > current.date);
+      if (!isBetter) continue;
+      byStation.set(key, {
+        ...entry,
+        ...toMapPoint(longitude, latitude),
+      });
+    }
+    return [...byStation.values()].sort(
+      (a, b) => (a.value ?? -1) - (b.value ?? -1),
+    );
+  }, []);
 
   useEffect(() => {
     if (!request) return;
@@ -647,6 +696,71 @@ export default function Home() {
       ),
     [provinceLayers],
   );
+  const stationMarkers = useMemo(
+    () =>
+      stationPoints.map((point) => {
+        const province = point.provinceCode
+          ? provinceByCode.get(point.provinceCode)
+          : undefined;
+        const level = point.value === null ? undefined : getLevel(point.value);
+        const colorClass = level
+          ? cn(
+              mapLevelColors[level],
+              "[--map-color:color-mix(in_var(--map-color-space,srgb),var(--map-high)_var(--map-strength),var(--map-low))]",
+              "fill-(--province-fill) stroke-white [--province-fill:var(--map-color)]",
+            )
+          : "fill-muted-foreground/25 stroke-muted-foreground/60";
+        const colorStyle =
+          point.value === null
+            ? undefined
+            : ({
+                "--map-strength": `${getMapStrength(point.value).toFixed(2)}%`,
+              } as CSSProperties);
+        return (
+          <g key={point.id}>
+            {/* biome-ignore lint/a11y/noStaticElementInteractions: SVG station markers are a mouse shortcut; the province paths remain keyboard accessible. */}
+            <circle
+              className={cn("[vector-effect:non-scaling-stroke]", colorClass)}
+              cx={point.x}
+              cy={point.y}
+              data-station={point.stationKey || point.id}
+              onClick={(event) => {
+                if (!province) return;
+                event.stopPropagation();
+                setSelected(province);
+                setDialog({ open: true, province });
+              }}
+              onPointerDown={(event) => {
+                if (!province) return;
+                didDrag.current = false;
+                event.stopPropagation();
+              }}
+              onPointerEnter={(event) => {
+                if (event.pointerType !== "mouse") return;
+                setHoveredStation({
+                  point,
+                  x: event.clientX,
+                  y: event.clientY,
+                });
+              }}
+              onPointerLeave={() => setHoveredStation(null)}
+              onPointerMove={(event) => {
+                if (event.pointerType !== "mouse") return;
+                setHoveredStation((current) =>
+                  current?.point.id === point.id
+                    ? { ...current, x: event.clientX, y: event.clientY }
+                    : current,
+                );
+              }}
+              r={2 / view.zoom}
+              strokeWidth={1}
+              style={colorStyle}
+            />
+          </g>
+        );
+      }),
+    [stationPoints, view.zoom],
+  );
   const viewWidth = fullView.width / view.zoom;
   const viewHeight = fullView.height / view.zoom;
   const borderWidth = Math.min(5, 0.7 + Math.log2(view.zoom) * 0.9);
@@ -721,6 +835,20 @@ export default function Home() {
     setIsDragging(false);
   }
 
+  const hoveredPlace = hoveredStation
+    ? [
+        hoveredStation.point.district
+          ? `อ.${hoveredStation.point.district}`
+          : "",
+        hoveredStation.point.river !== hoveredStation.point.district &&
+        hoveredStation.point.river !== "ไม่ระบุแหล่งน้ำ"
+          ? hoveredStation.point.river
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
+
   return (
     <section
       className="relative flex min-h-dvh min-w-0 flex-col [--no-report-focus-ink:black] xl:h-[max(630px,100dvh)] dark:[--no-report-focus-ink:white]"
@@ -782,6 +910,7 @@ export default function Home() {
               />
             </g>
             <ProvinceLift borderWidth={borderWidth} ref={provinceLift} />
+            <g aria-label="จุดสถานีตรวจวัดสารหนู">{stationMarkers}</g>
             <g
               className="pointer-events-none"
               style={
@@ -793,6 +922,29 @@ export default function Home() {
               {provinceLabels}
             </g>
           </svg>
+          {hoveredStation && (
+            <div
+              className="pointer-events-none fixed z-50 max-w-64 rounded-md border bg-popover px-2.5 py-1.5 text-popover-foreground text-xs shadow-md"
+              style={{
+                left: hoveredStation.x + 12,
+                top: hoveredStation.y + 12,
+              }}
+            >
+              <p className="font-medium">{hoveredStation.point.station}</p>
+              <p className="tabular-nums">
+                {formatMeasurement(hoveredStation.point)} ·{" "}
+                {formatMeasurementPeriod(hoveredStation.point)}
+              </p>
+              <p className="text-muted-foreground">
+                {hoveredPlace}
+              </p>
+              {hoveredStation.point.provinceCode && (
+                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  คลิกเพื่อดูรายละเอียดจังหวัด
+                </p>
+              )}
+            </div>
+          )}
           <SidebarTrigger
             aria-label="เปิดรายการจังหวัด"
             className="absolute top-3 left-3 z-1 size-11 rounded-lg bg-background md:hidden dark:bg-background"
@@ -807,7 +959,7 @@ export default function Home() {
             <ItemContent>
               <ItemTitle>สารหนูในน้ำผิวดิน</ItemTitle>
               <ItemDescription>
-                ค่าสูงสุดที่วัดได้ในชุด CSV ของแต่ละจังหวัด (mg/L)
+                ค่าสูงสุดที่วัดได้ในชุดข้อมูล arsenic_dataset (µg/L)
               </ItemDescription>
             </ItemContent>
             <ItemContent>
@@ -834,10 +986,22 @@ export default function Home() {
                   />
                   <span>ไม่มีค่าที่วัดเป็นตัวเลขในชุดนี้</span>
                 </li>
+                <li className={legendRow}>
+                  <span
+                    aria-hidden="true"
+                    className="flex h-2.5 w-[19px] shrink-0 items-center justify-center"
+                  >
+                    <span className="size-2 rounded-full border border-white bg-primary" />
+                  </span>
+                  <span className={legendNote}>
+                    จุดกลม = สถานีที่มีพิกัดในชุดข้อมูล
+                  </span>
+                </li>
               </ul>
             </ItemContent>
             <ItemContent className="w-full">
               <ItemDescription className="text-[11px]">
+                ผลตรวจน้ำผิวดินจากชุดข้อมูล arsenic_dataset (36 รายงาน) ·
                 แนวแม่น้ำจาก{" "}
                 <a className="underline" href={thailandRivers.sources.marine}>
                   กรมเจ้าท่า
@@ -862,7 +1026,7 @@ export default function Home() {
         onOpenChange={(open) => setDialog((current) => ({ ...current, open }))}
         open={dialog.open}
       >
-        <DialogContent className="sm:max-w-xl">
+        <DialogContent className="sm:max-w-xl" initialFocus={dialogScrollRef}>
           <DialogHeader>
             <DialogTitle className="font-semibold text-xl">
               {dialog.province
@@ -875,7 +1039,12 @@ export default function Home() {
                 : "สำหรับกรณีสงสัยว่ามีสารหนูในแหล่งน้ำ"}
             </DialogDescription>
           </DialogHeader>
-          <div className="no-scrollbar scroll-fade -mx-4 max-h-[50vh] overflow-y-auto px-4 py-1">
+          <div
+            className="no-scrollbar scroll-fade -mx-4 max-h-[50vh] overflow-y-auto px-4 py-1 outline-none"
+            key={dialog.province?.code ?? "guide"}
+            ref={dialogScrollRef}
+            tabIndex={-1}
+          >
             {dialog.province ? (
               <ProvinceWaterDetails
                 code={dialog.province.code}

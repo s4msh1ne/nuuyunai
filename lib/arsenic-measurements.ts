@@ -1,18 +1,23 @@
-import measurements from "@/lib/thailand-arsenic-measurements.json";
+import observations from "@/lib/thailand-arsenic-measurements.json";
 
-export type Measurement = (typeof measurements)[number];
+export type Measurement = (typeof observations)[number];
+export { observations };
 
-export const arsenicStandard = 0.01;
+// The dataset stores results in µg/L and screens against the WHO provisional
+// guideline of 10 µg/L. The map keeps the same unit so censored results such as
+// "<10 µg/L" stay comparable with measured values.
+export const arsenicStandard = 10;
+export const dangerStandard = 500;
 export const levels = {
-  safe: { label: "ต่ำกว่าเกณฑ์", range: "< 0.01" },
-  threshold: { label: "เท่ากับเกณฑ์", range: "= 0.01" },
-  risk: { label: "เกินเกณฑ์", range: "> 0.01 ถึง < 0.50" },
-  danger: { label: "ระดับวิกฤต", range: "≥ 0.50" },
+  safe: { label: "ต่ำกว่าเกณฑ์", range: "< 10" },
+  threshold: { label: "เท่ากับเกณฑ์", range: "= 10" },
+  risk: { label: "เกินเกณฑ์", range: "> 10 ถึง < 500" },
+  danger: { label: "ระดับวิกฤต", range: "≥ 500" },
 } as const;
 export type Level = keyof typeof levels;
 
 export function getLevel(value: number): Level {
-  if (value >= 0.5) return "danger";
+  if (value >= dangerStandard) return "danger";
   if (value > arsenicStandard) return "risk";
   if (value === arsenicStandard) return "threshold";
   return "safe";
@@ -37,6 +42,8 @@ export function formatMeasurementPeriod({
   month,
   year,
 }: Pick<Measurement, "month" | "year">) {
+  if (!year) return month || "ไม่ทราบช่วงเวลา";
+  if (!month) return `ปี ${year}`;
   const fullMonth = thaiMonths.reduce(
     (label, [shortName, fullName]) =>
       label
@@ -48,7 +55,10 @@ export function formatMeasurementPeriod({
   return `${fullMonth.replaceAll("–", " - ")} ${year}`;
 }
 
-function periodOrder({ month, year }: Measurement) {
+function periodOrder({ date, month, year }: Measurement) {
+  const timestamp = date ? Date.parse(date) : Number.NaN;
+  if (!Number.isNaN(timestamp)) return timestamp;
+  if (!year) return Number.NEGATIVE_INFINITY;
   // Sort ranges by their last month while displaying the original period.
   const lastMonth = month.split("–").at(-1) ?? month;
   const monthIndex = thaiMonths.findIndex(([name]) =>
@@ -66,11 +76,12 @@ export type ProvinceMeasurements = {
 
 export const measurementsByProvince = new Map<string, ProvinceMeasurements>();
 
-// Converted from the supplied CSV. A lab reporting limit, ND, and missing
-// reading have no measured concentration and cannot assign a map level.
-for (const entry of [...measurements].sort(
+// Rows without a resolved province still appear as map stations when they have
+// coordinates, but they cannot contribute to a province's peak.
+for (const entry of [...observations].sort(
   (a, b) => periodOrder(b) - periodOrder(a) || b.round - a.round,
 )) {
+  if (!entry.provinceCode) continue;
   let province = measurementsByProvince.get(entry.provinceCode);
   if (!province) {
     province = { entries: [], aboveStandard: 0, quantifiedCount: 0 };
@@ -88,6 +99,9 @@ for (const entry of [...measurements].sort(
 
 export function formatMeasurement({ raw }: Measurement) {
   if (raw === "-") return "ไม่มีค่าในไฟล์";
-  if (raw === "ND") return "ตรวจไม่พบ (ND)";
-  return `${raw} mg/L`;
+  if (raw === "ND") return "ตรวจไม่พบ (ไม่ทราบขีดจำกัด)";
+  if (raw.includes("µg/L")) return raw;
+  // Status-only strings such as "ไม่มีผลรายงาน" have no unit to append.
+  if (/^[<>≤≥]?\s*\d/.test(raw)) return `${raw} µg/L`;
+  return raw;
 }

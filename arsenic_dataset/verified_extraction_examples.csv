@@ -1,0 +1,7 @@
+﻿source_id,station_code,raw_expected,ug_l_expected,passed
+S006,CH21,2,2.0,True
+S008,CH15,1.4,1.4,True
+S003,LT01,0.012*,12.0,True
+S038,NK05,0.016,16.0,True
+S038,NK06,0.019,19.0,True
+S018,PN01,0.01,10.0,True

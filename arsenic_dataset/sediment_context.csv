@@ -1,0 +1,76 @@
+﻿record_id,source_id,source_file,source_sha256,source_page,source_table,source_row,agency,station_code,station_key,sample_matrix,waterbody_raw,province,district,subdistrict,latitude,longitude,coordinate_crs,location_raw,location_evidence,sampling_period,date_precision,sampling_date_raw,arsenic_raw,original_unit,analyte,extraction_method,quality_flags,result_status,qualifier,arsenic_ug_l,censor_limit_ug_l,sampling_round,arsenic_mg_kg,censor_limit_mg_kg,coordinate_evidence,reference_guideline_ug_l,exceeds_10ug_l,arsenic_screening_class,arsenic_guideline_ratio,drinking_safety_conclusion,duplicate_of,conflict_group,eligible_for_exceedance_training,eligible_for_concentration_training
+AS000094,S005,2026-11_f881f787307caff.pdf,ae6ed864116d4981b193cd4abb7e5b5782d8dcdb50eb54277032e54e11bfd055,20,1,6,REO15,KRB1,REO15:KRB1,sediment,,ระนอง,กระบุรี,ปากจั่น,10.678869,98.78013,geographic_decimal_degrees_datum_not_stated,"KRB1 คลองกระนัย (ฝั่งไทย) ใกล้บริเวณปากกระ
+ตำบลปากจั่น อำเภอกระบุรี จังหวัดระนอง
+พิกัด 10.678869, 98.780130
+8
+6
+5 ",S005:p2,2020-12-22,day,2020-12-22,<10,mg/kg,arsenic_as_reported,verified_KRB_header,exclude_from_water_model,left_censored,<,,,1,,10.0,S005:p2,,,not_applicable,,not_established,,,False,False
+AS000095,S005,2026-11_f881f787307caff.pdf,ae6ed864116d4981b193cd4abb7e5b5782d8dcdb50eb54277032e54e11bfd055,20,1,6,REO15,KRB1,REO15:KRB1,sediment,,ระนอง,กระบุรี,ปากจั่น,10.678869,98.78013,geographic_decimal_degrees_datum_not_stated,"KRB1 คลองกระนัย (ฝั่งไทย) ใกล้บริเวณปากกระ
+ตำบลปากจั่น อำเภอกระบุรี จังหวัดระนอง
+พิกัด 10.678869, 98.780130
+8
+6
+5 ",S005:p2,2025-06-05,day,2025-06-05,5.4,mg/kg,arsenic_as_reported,verified_KRB_header,exclude_from_water_model,measured,=,,,3,5.4,,S005:p2,,,not_applicable,,not_established,,,False,False
+AS000096,S005,2026-11_f881f787307caff.pdf,ae6ed864116d4981b193cd4abb7e5b5782d8dcdb50eb54277032e54e11bfd055,20,1,6,REO15,KRB1,REO15:KRB1,sediment,,ระนอง,กระบุรี,ปากจั่น,10.678869,98.78013,geographic_decimal_degrees_datum_not_stated,"KRB1 คลองกระนัย (ฝั่งไทย) ใกล้บริเวณปากกระ
+ตำบลปากจั่น อำเภอกระบุรี จังหวัดระนอง
+พิกัด 10.678869, 98.780130
+8
+6
+5 ",S005:p2,2026-02-09,day,2026-02-09,-,mg/kg,arsenic_as_reported,verified_KRB_header,exclude_from_water_model,not_reported,,,,5,,,S005:p2,,,not_applicable,,not_established,,,False,False
+AS000097,S005,2026-11_f881f787307caff.pdf,ae6ed864116d4981b193cd4abb7e5b5782d8dcdb50eb54277032e54e11bfd055,20,1,7,REO15,KRB2,REO15:KRB2,sediment,,ระนอง,แ,ปากจั่น,,,,"KRB2 แม่น้ำกระบุรี บริเวณปากกระ (จุดที่น้ำจากคลองยูงฝั่งเมียนมา
+2
+ะ
+ล ไหลมาบรรจบกับคลองกระนัยฝั่งไทย) ตำบลปากจั่น อำเภอ
+แ
+6
+6 กระบุรี จังหวัดระนอง
+5
+2
+3
+6 พิกัด 10.677980, 98.779735
+5
+2
+ปี ",S005:p2,2020-12-22,day,2020-12-22,<10,mg/kg,arsenic_as_reported,verified_KRB_header,station_coordinate_conflict;exclude_from_water_model,left_censored,<,,,1,,10.0,,,,not_applicable,,not_established,,,False,False
+AS000098,S005,2026-11_f881f787307caff.pdf,ae6ed864116d4981b193cd4abb7e5b5782d8dcdb50eb54277032e54e11bfd055,20,1,7,REO15,KRB2,REO15:KRB2,sediment,,ระนอง,แ,ปากจั่น,,,,"KRB2 แม่น้ำกระบุรี บริเวณปากกระ (จุดที่น้ำจากคลองยูงฝั่งเมียนมา
+2
+ะ
+ล ไหลมาบรรจบกับคลองกระนัยฝั่งไทย) ตำบลปากจั่น อำเภอ
+แ
+6
+6 กระบุรี จังหวัดระนอง
+5
+2
+3
+6 พิกัด 10.677980, 98.779735
+5
+2
+ปี ",S005:p2,2025-06-05,day,2025-06-05,-,mg/kg,arsenic_as_reported,verified_KRB_header,station_coordinate_conflict;exclude_from_water_model,not_reported,,,,3,,,,,,not_applicable,,not_established,,,False,False
+AS000099,S005,2026-11_f881f787307caff.pdf,ae6ed864116d4981b193cd4abb7e5b5782d8dcdb50eb54277032e54e11bfd055,20,1,7,REO15,KRB2,REO15:KRB2,sediment,,ระนอง,แ,ปากจั่น,,,,"KRB2 แม่น้ำกระบุรี บริเวณปากกระ (จุดที่น้ำจากคลองยูงฝั่งเมียนมา
+2
+ะ
+ล ไหลมาบรรจบกับคลองกระนัยฝั่งไทย) ตำบลปากจั่น อำเภอ
+แ
+6
+6 กระบุรี จังหวัดระนอง
+5
+2
+3
+6 พิกัด 10.677980, 98.779735
+5
+2
+ปี ",S005:p2,2026-02-09,day,2026-02-09,-,mg/kg,arsenic_as_reported,verified_KRB_header,station_coordinate_conflict;exclude_from_water_model,not_reported,,,,5,,,,,,not_applicable,,not_established,,,False,False
+AS000100,S005,2026-11_f881f787307caff.pdf,ae6ed864116d4981b193cd4abb7e5b5782d8dcdb50eb54277032e54e11bfd055,20,1,8,REO15,KRB3,REO15:KRB3,sediment,,ระนอง,,,,,,,,2020-12-22,day,2020-12-22,-,mg/kg,arsenic_as_reported,verified_KRB_header,exclude_from_water_model,not_reported,,,,1,,,,,,not_applicable,,not_established,,,False,False
+AS000101,S005,2026-11_f881f787307caff.pdf,ae6ed864116d4981b193cd4abb7e5b5782d8dcdb50eb54277032e54e11bfd055,20,1,8,REO15,KRB3,REO15:KRB3,sediment,,ระนอง,,,,,,,,2025-06-05,day,2025-06-05,<5.0,mg/kg,arsenic_as_reported,verified_KRB_header,exclude_from_water_model,left_censored,<,,,3,,5.0,,,,not_applicable,,not_established,,,False,False
+AS000102,S005,2026-11_f881f787307caff.pdf,ae6ed864116d4981b193cd4abb7e5b5782d8dcdb50eb54277032e54e11bfd055,20,1,8,REO15,KR02,REO15:KR02,sediment,,ระนอง,กระบุรี,ปากจั่น,,,,"KR02*
+(จุดใหม่) แม่น้ำกระบุรี บริเวณต้นน้ำ ห่างจากปากกระ (จุดที่น้ำจาก
+คลองยูงฝั่งเมียนมาไหลมาบรรจบกับคลองกระนัยฝั่งไทย)
+ลงมาด้านท้ายน้ำระยะทาง 300 เมตร ตำบลปากจั่น อำเภอกระบุรี
+จังหวัดระนอง
+พิกัด 10.675750, 98.780792",S005:p1,2026-02-09,day,2026-02-09,6.6,mg/kg,arsenic_as_reported,verified_KRB_header,station_coordinate_conflict;exclude_from_water_model,measured,=,,,5,6.6,,,,,not_applicable,,not_established,,,False,False
+AS000401,S023,รายงานคุณภาพน้ำผิวดินในพื้นที่เขตควบคุมมลพิษครั้งที่ 2_2566.pdf,9e3684598ff095b19f71b104007b2ae9b04573a9a2f6f1d702ba3e506a915bd6,45,1,0,REO06,PPC05,REO06:PPC05,sediment,,ปทุมธานี,สามโคก,เชียงรากน้อย,14.11946,100.58155,geographic_decimal_degrees_datum_not_stated,"PPC05 ท้าย ปตร.กลางคลองเปรมประชากร
+ต.เชียงรากน้อย อ.สามโคก จ.ปทุมธานี 14.11946, 100.58155",S023:p10,2023-03-07,day,7 มี.ค. 66,6.06,mg/kg,arsenic_as_reported,verified_source_table,exclude_from_water_model,measured,=,,,,6.06,,S023:p10,,,not_applicable,,not_established,,,False,False
+AS000402,S023,รายงานคุณภาพน้ำผิวดินในพื้นที่เขตควบคุมมลพิษครั้งที่ 2_2566.pdf,9e3684598ff095b19f71b104007b2ae9b04573a9a2f6f1d702ba3e506a915bd6,45,1,0,REO06,PPC06,REO06:PPC06,sediment,,ปทุมธานี,เมือง,บางพูด,14.06052,100.58953,geographic_decimal_degrees_datum_not_stated,"PPC06 วัดเวฬุวัน ต.บางพูด
+อ.เมือง จ.ปทุมธานี 14.06052, 100.58953",S023:p11,2023-03-07,day,7 มี.ค. 66,5.39,mg/kg,arsenic_as_reported,verified_source_table,exclude_from_water_model,measured,=,,,,5.39,,S023:p11,,,not_applicable,,not_established,,,False,False
+AS000403,S023,รายงานคุณภาพน้ำผิวดินในพื้นที่เขตควบคุมมลพิษครั้งที่ 2_2566.pdf,9e3684598ff095b19f71b104007b2ae9b04573a9a2f6f1d702ba3e506a915bd6,45,1,0,REO06,PPC07,REO06:PPC07,sediment,,ปทุมธานี,เมือง,บางพูน,13.99539,100.59847,geographic_decimal_degrees_datum_not_stated,"PPC07 วัดเปรมประชา ต.บางพูน
+อ.เมือง จ.ปทุมธานี 13.99539, 100.59847",S023:p11,2023-03-07,day,7 มี.ค. 66,6.11,mg/kg,arsenic_as_reported,verified_source_table,exclude_from_water_model,measured,=,,,,6.11,,S023:p11,,,not_applicable,,not_established,,,False,False
+AS000404,S023,รายงานคุณภาพน้ำผิวดินในพื้นที่เขตควบคุมมลพิษครั้งที่ 2_2566.pdf,9e3684598ff095b19f71b104007b2ae9b04573a9a2f6f1d702ba3e506a915bd6,45,1,0,REO06,PCC01,REO06:PCC01,sediment,,,,,,,,,,2023-03-07,day,7 มี.ค. 66,4.29,mg/kg,arsenic_as_reported,verified_source_table,province_unresolved;exclude_from_water_model,measured,=,,,,4.29,,,,,not_applicable,,not_established,,,False,False

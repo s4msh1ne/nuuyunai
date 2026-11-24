@@ -1,0 +1,11 @@
+﻿check,passed
+all_67_sources_processed,True
+no_parser_errors,True
+unique_record_ids,True
+no_duplicates_in_primary_dataset,True
+water_and_sediment_separated,True
+ND_not_replaced_by_zero,True
+missing_result_not_labelled_safe,True
+left_censored_not_given_exact_concentration,True
+no_target_columns_in_features,True
+relocated_KK01_no_new_coordinates_on_old_samples,True
