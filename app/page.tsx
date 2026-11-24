@@ -1,82 +1,265 @@
 "use client";
 
 import {
-  IconArrowLeft,
-  IconCalendar,
-  IconChevronRight,
   IconDroplet,
-  IconExternalLink,
-  IconInfoCircle,
-  IconMap2,
-  IconMapPin,
   IconMinus,
   IconPlus,
   IconRestore,
-  IconSearch,
+  IconSparkles2Filled,
+  IconSparklesFilled,
 } from "@tabler/icons-react";
 import {
   type CSSProperties,
   type PointerEvent,
+  type Ref,
+  useCallback,
   useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { LocateProvinceButton } from "@/components/locate-province-button";
+import { useProvinceMapNavigation } from "@/components/province-map-navigation";
+import { ProvinceWaterDetails } from "@/components/province-water-details";
+import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
-import { Card, CardContent } from "@/components/ui/card";
 import {
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-} from "@/components/ui/combobox";
-import { InputGroupAddon } from "@/components/ui/input-group";
-import { Label } from "@/components/ui/label";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Switch } from "@/components/ui/switch";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { getInferredNeighbors, getMapStrength } from "@/lib/arsenic-map";
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
-  getReportDateLabel,
-  getReportLevel,
-  getReportsByPeriod,
-  type Level,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from "@/components/ui/item";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { WaterUseGuide } from "@/components/water-use-guide";
+import { getMapStrength } from "@/lib/arsenic-map";
+import {
+  getLevel,
   levels,
-  type Report,
-  type ReportPeriod,
-  reportPeriods,
-} from "@/lib/arsenic-reports";
+  measurementsByProvince,
+} from "@/lib/arsenic-measurements";
+import provinceBorders from "@/lib/thailand-province-borders.json";
 import mapProvinces from "@/lib/thailand-provinces.json";
+import thailandRivers from "@/lib/thailand-rivers.json";
+import { cn } from "@/lib/utils";
 
 type Province = (typeof mapProvinces)[number];
 
 const provinces = [...mapProvinces].sort((a, b) =>
   a.name.localeCompare(b.name, "th"),
 );
-const provincesByCode = new Map(
-  provinces.map((province) => [province.code, province]),
-);
-const periodOptions = Object.keys(reportPeriods) as ReportPeriod[];
+const provinceClipShapes = provinces.map(({ code }) => (
+  <use clipRule="evenodd" href={`#province-${code}`} key={code} />
+));
+const provinceClipPaths = provinces.map(({ code }) => (
+  <clipPath id={`province-clip-${code}`} key={code}>
+    <use clipRule="evenodd" href={`#province-${code}`} />
+  </clipPath>
+));
+
 const legend = ["safe", "threshold", "risk", "danger"] as const;
-const inferenceLabel = "คาดคะเนเท่านั้น";
-const labels = [
-  { code: "58", x: 117, y: 95, edge: 127, anchor: "end" },
-  { code: "50", x: 132, y: 148, edge: 142, anchor: "end" },
-  { code: "57", x: 283, y: 55, edge: 275, anchor: "start" },
-  { code: "42", x: 330, y: 145, edge: 334, anchor: "end" },
-  { code: "43", x: 357, y: 104, edge: 366, anchor: "end" },
-  { code: "38", x: 434, y: 113, edge: 426, anchor: "start" },
-  { code: "48", x: 461, y: 178, edge: 452, anchor: "start" },
-  { code: "80", x: 356, y: 560, edge: 348, anchor: "start" },
-] as const;
-const reportLabelCodes = new Set<string>(labels.map(({ code }) => code));
-const fullView = { x: 44, y: 19, width: 532, height: 675 };
+const mapLevelColors = {
+  safe: "[--map-low:color-mix(in_srgb,var(--primary)_43%,var(--background))] [--map-high:color-mix(in_srgb,var(--primary)_77%,var(--background))]",
+  threshold: "[--map-low:#85beca] [--map-high:#85beca]",
+  risk: "[--map-color-space:oklab] [--map-low:color-mix(in_oklab,var(--color-yellow-500)_78%,white)] [--map-high:color-mix(in_oklab,var(--color-yellow-500)_88%,black)]",
+  danger:
+    "[--map-color-space:oklab] [--map-low:color-mix(in_oklab,var(--destructive)_93%,black)] [--map-high:color-mix(in_oklab,var(--destructive)_67%,black)] dark:[--map-low:color-mix(in_oklab,var(--destructive)_80%,black)] dark:[--map-high:color-mix(in_oklab,var(--destructive)_63%,black)]",
+};
+const legendRow = "flex items-center gap-[6px] text-[13px]";
+const legendSwatch =
+  "h-2.5 w-[19px] shrink-0 rounded-[3px] border border-[#182d2326]";
+const legendGradient =
+  "bg-[linear-gradient(90deg_in_var(--map-color-space,srgb),var(--map-low),var(--map-high))]";
+const legendNote = "font-normal text-[12px] text-muted-foreground";
+const unclassifiedColor =
+  "bg-[color-mix(in_srgb,var(--muted-foreground)_18%,var(--background))]";
+// The map bounds set the vertical fit and the center of the overview.
+const fullView = { x: 139.356, y: 33.5, width: 360, height: 647 };
 const initialView = { zoom: 1, x: fullView.x, y: fullView.y };
-const maxZoom = 4;
+const maxZoom = 128;
+const zoomStep = 1.5;
+const provinceFocusDuration = 540;
+const liftDuration = 220;
+const liftMotionClass =
+  "starting:translate-y-0! transition-transform duration-(--province-lift-duration) ease-in-out group-data-[raised=true]/lift:translate-y-(--province-lift) group-data-[raised=true]/lift:ease-[cubic-bezier(.22,.61,.36,1)] motion-reduce:translate-y-0! motion-reduce:transition-none";
+
+function getProvinceLabel(path: SVGPathElement) {
+  return path.ownerSVGElement?.querySelector<SVGTextElement>(
+    `#${path.id}-label`,
+  );
+}
+
+type ProvinceAppearance = {
+  province: Province;
+  colorClass: string;
+  colorStyle?: CSSProperties;
+};
+
+type LiftedProvince = {
+  appearance: ProvinceAppearance;
+  target: SVGPathElement;
+  label?: SVGTextElement | null;
+  offset: number;
+  raised: boolean;
+};
+
+type ProvinceLiftHandle = {
+  enter(
+    appearance: ProvinceAppearance,
+    target: SVGPathElement,
+    zoom: number,
+    highlightWhenReducedMotion?: boolean,
+  ): void;
+  leave(target: SVGPathElement): void;
+  clear(): void;
+};
+
+function ProvinceLift({
+  borderWidth,
+  ref,
+}: {
+  borderWidth: number;
+  ref: Ref<ProvinceLiftHandle>;
+}) {
+  const [layers, setLayers] = useState<LiftedProvince[]>([]);
+  const current = useRef<LiftedProvince[]>([]);
+  const settleTimer = useRef<number | undefined>(undefined);
+
+  useImperativeHandle(ref, () => {
+    function update(next: LiftedProvince[]) {
+      current.current = next;
+      setLayers(next);
+      window.clearTimeout(settleTimer.current);
+      if (next.some((layer) => !layer.raised)) {
+        settleTimer.current = window.setTimeout(
+          () => update(current.current.filter((layer) => layer.raised)),
+          liftDuration + 30,
+        );
+      }
+    }
+
+    return {
+      enter(appearance, target, zoom, highlightWhenReducedMotion = false) {
+        const scale = target.getScreenCTM()?.a;
+        if (
+          !scale ||
+          (!highlightWhenReducedMotion &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        )
+          return;
+        const lift = Math.min(16, 8 + 1.6 * Math.log2(zoom));
+        const offset = -lift / scale;
+        const previous = current.current
+          .filter((layer) => layer.target !== target)
+          .at(-1);
+        const label = getProvinceLabel(target);
+        update([
+          ...(previous ? [{ ...previous, raised: false }] : []),
+          { appearance, target, label, offset, raised: true },
+        ]);
+      },
+      leave(target) {
+        const departing = current.current.find(
+          (layer) => layer.target === target && layer.raised,
+        );
+        if (!departing) return;
+        update(
+          current.current.map((layer) =>
+            layer === departing ? { ...layer, raised: false } : layer,
+          ),
+        );
+      },
+      clear() {
+        if (!current.current.length) return;
+        for (const layer of current.current) {
+          if (layer.label) layer.label.dataset.lifted = "reset";
+        }
+        update([]);
+      },
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    for (const { label, offset, raised } of layers) {
+      if (!label) continue;
+      label.style.setProperty("--province-lift", `${offset}px`);
+      label.dataset.lifted = String(raised);
+    }
+  }, [layers]);
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(settleTimer.current);
+      for (const layer of current.current) {
+        if (layer.label) layer.label.dataset.lifted = "reset";
+      }
+    },
+    [],
+  );
+
+  return layers.map(({ appearance, raised, offset }) => (
+    // biome-ignore lint/a11y/noAriaHiddenOnFocusable: The visual layer never receives pointer or keyboard input.
+    <g
+      aria-hidden="true"
+      className={cn(
+        "group/lift pointer-events-none [--province-side:color-mix(in_oklab,var(--province-fill)_64%,black)]",
+        appearance.colorClass,
+      )}
+      data-lifted-province={appearance.province.code}
+      data-raised={raised}
+      key={appearance.province.code}
+      style={
+        {
+          ...appearance.colorStyle,
+          "--province-lift": `${offset}px`,
+          "--province-half-lift": `${offset / 2}px`,
+          "--province-lift-duration": `${liftDuration}ms`,
+        } as CSSProperties
+      }
+    >
+      <g
+        className="opacity-0 starting:opacity-0! transition-opacity duration-(--province-lift-duration) ease-in-out group-data-[raised=true]/lift:opacity-100 motion-reduce:transition-none"
+        data-slot="lift-surface"
+      >
+        <path
+          className="fill-(--province-side) stroke-(--province-side) [fill-rule:evenodd] [stroke-linejoin:round] [vector-effect:non-scaling-stroke] motion-reduce:opacity-0!"
+          d={appearance.province.path}
+          strokeWidth={borderWidth + 2}
+        />
+        <path
+          className="starting:translate-y-0! fill-(--province-side) transition-transform duration-(--province-lift-duration) ease-in-out [fill-rule:evenodd] group-data-[raised=true]/lift:translate-y-(--province-half-lift) group-data-[raised=true]/lift:ease-[cubic-bezier(.22,.61,.36,1)] motion-reduce:translate-y-0! motion-reduce:transition-none"
+          d={appearance.province.path}
+        />
+        <g className={liftMotionClass}>
+          <path
+            className="fill-(--province-fill) stroke-white [fill-rule:evenodd] [stroke-linejoin:round] [vector-effect:non-scaling-stroke] motion-reduce:[stroke-opacity:0]"
+            d={appearance.province.path}
+            strokeWidth={borderWidth}
+          />
+          <use
+            clipPath={`url(#province-clip-${appearance.province.code})`}
+            href="#thailand-rivers"
+          />
+        </g>
+      </g>
+    </g>
+  ));
+}
 
 function clampMap(view: typeof initialView, padding = 0) {
   const marginX = fullView.width * padding;
@@ -100,61 +283,22 @@ function clampMap(view: typeof initialView, padding = 0) {
   };
 }
 
-function Status({ level }: { level: Level }) {
-  return (
-    <Badge className="level-badge" data-level={level}>
-      <span className="level-dot" aria-hidden="true" />
-      {levels[level].label}
-    </Badge>
-  );
-}
-
-function ReportCard({ report }: { report: Report }) {
-  return (
-    <article className="report-card">
-      <div className="report-meta">
-        <span>{report.source}</span>
-        <span aria-hidden="true">·</span>
-        <span>{getReportDateLabel(report)}</span>
-      </div>
-      <h3>{report.title}</h3>
-      <p className="report-location">
-        <IconMapPin size={15} aria-hidden="true" />
-        {report.location}
-      </p>
-      <p className="report-detail">{report.detail}</p>
-      <div className="report-actions">
-        <div className="report-reading">
-          <Status level={getReportLevel(report)} />
-          <span>{report.range ?? report.value} mg/L</span>
-          {report.note && <small>{report.note}</small>}
-        </div>
-        <a
-          aria-label={`อ่านต้นฉบับ ${report.title}`}
-          href={report.href}
-          target="_blank"
-          rel="noreferrer"
-          className={buttonVariants({
-            variant: "ghost",
-            className: "source-link",
-          })}
-        >
-          อ่านต้นฉบับ <IconExternalLink aria-hidden="true" />
-        </a>
-      </div>
-    </article>
-  );
-}
-
 export default function Home() {
+  const { request } = useProvinceMapNavigation();
   const [selected, setSelected] = useState<Province | null>(null);
-  const [period, setPeriod] = useState<ReportPeriod>("all");
-  const [showInferences, setShowInferences] = useState(true);
+  const [dialog, setDialog] = useState<{ open: boolean; province?: Province }>({
+    open: false,
+  });
   const [view, setView] = useState(initialView);
-  const [hovered, setHovered] = useState<Province | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const resultsPanel = useRef<HTMLElement>(null);
   const mapSvg = useRef<SVGSVGElement>(null);
+  const provinceLift = useRef<ProvinceLiftHandle>(null);
+  const focusFrame = useRef<number | null>(null);
+  const pendingLift = useRef<{
+    appearance: ProvinceAppearance;
+    target: SVGPathElement;
+    view: typeof initialView;
+  } | null>(null);
   const drag = useRef<{
     id: number;
     x: number;
@@ -164,67 +308,83 @@ export default function Home() {
   } | null>(null);
   const didDrag = useRef(false);
 
+  const cancelProvinceFocus = useCallback(() => {
+    if (focusFrame.current !== null) cancelAnimationFrame(focusFrame.current);
+    focusFrame.current = null;
+    pendingLift.current = null;
+  }, []);
+
+  useLayoutEffect(() => {
+    const lift = pendingLift.current;
+    if (!lift || lift.view !== view) return;
+    pendingLift.current = null;
+    provinceLift.current?.enter(lift.appearance, lift.target, view.zoom, true);
+  }, [view]);
+
   useEffect(() => {
     const svg = mapSvg.current;
     if (!svg) return;
 
     const listeners = new AbortController();
     const options = { passive: false, signal: listeners.signal };
+    const pendingZoom: { factor: number; clientX: number; clientY: number }[] =
+      [];
+    let zoomFrame: number | null = null;
     let gestureScale: number | null = null;
 
-    function zoomAt(factor: number, clientX: number, clientY: number) {
-      if (!svg || factor === 1) return;
+    const applyZoom = () => {
+      zoomFrame = null;
+      const changes = pendingZoom.splice(0);
       const matrix = svg.getScreenCTM();
       if (!matrix) return;
-      const point = new DOMPoint(clientX, clientY).matrixTransform(
-        matrix.inverse(),
-      );
+      const inverse = matrix.inverse();
       const box = svg.viewBox.baseVal;
-      const anchorX = Math.max(0, Math.min(1, (point.x - box.x) / box.width));
-      const anchorY = Math.max(0, Math.min(1, (point.y - box.y) / box.height));
-
-      setHovered(null);
-      setView((current) => {
-        const zoom = Math.max(1, Math.min(maxZoom, current.zoom * factor));
-        const difference = 1 / current.zoom - 1 / zoom;
-        return clampMap({
-          zoom,
-          x: current.x + fullView.width * anchorX * difference,
-          y: current.y + fullView.height * anchorY * difference,
-        });
+      const anchors = changes.map(({ factor, clientX, clientY }) => {
+        const point = new DOMPoint(clientX, clientY).matrixTransform(inverse);
+        return {
+          factor,
+          x: Math.max(0, Math.min(1, (point.x - box.x) / box.width)),
+          y: Math.max(0, Math.min(1, (point.y - box.y) / box.height)),
+        };
       });
+
+      provinceLift.current?.clear();
+      setView((current) =>
+        anchors.reduce((view, anchor) => {
+          const zoom = Math.max(
+            1,
+            Math.min(maxZoom, view.zoom * anchor.factor),
+          );
+          if (zoom === view.zoom) return view;
+          const difference = 1 / view.zoom - 1 / zoom;
+          return clampMap({
+            zoom,
+            x: view.x + fullView.width * anchor.x * difference,
+            y: view.y + fullView.height * anchor.y * difference,
+          });
+        }, current),
+      );
+    };
+
+    function zoomAt(factor: number, clientX: number, clientY: number) {
+      if (factor === 1) return;
+      cancelProvinceFocus();
+      pendingZoom.push({ factor, clientX, clientY });
+      if (zoomFrame === null) zoomFrame = requestAnimationFrame(applyZoom);
     }
 
     svg.addEventListener(
       "wheel",
       (event) => {
-        if (gestureScale !== null) {
-          event.preventDefault();
-          return;
-        }
-        const mode = event.deltaMode;
-        const pixelScale = mode === 1 ? 16 : 1;
-        const dx = event.deltaX * (mode === 2 ? svg.clientWidth : pixelScale);
-        const dy = event.deltaY * (mode === 2 ? svg.clientHeight : pixelScale);
-        if (event.ctrlKey || event.metaKey) {
-          event.preventDefault();
-          const delta = Math.max(-100, Math.min(100, dy));
-          zoomAt(Math.exp(-delta * 0.012), event.clientX, event.clientY);
-          return;
-        }
-
-        if (svg.viewBox.baseVal.width >= fullView.width || (!dx && !dy)) return;
-        const scale = svg.getScreenCTM()?.a;
-        if (!scale) return;
+        if (!event.deltaY) return;
         event.preventDefault();
-        setHovered(null);
-        setView((current) =>
-          clampMap({
-            ...current,
-            x: current.x + dx / scale,
-            y: current.y + dy / scale,
-          }),
-        );
+        if (gestureScale !== null) return;
+
+        const mode = event.deltaMode;
+        const pixelScale = mode === 1 ? 16 : mode === 2 ? svg.clientHeight : 1;
+        const delta = Math.max(-100, Math.min(100, event.deltaY * pixelScale));
+        const sensitivity = event.ctrlKey || event.metaKey ? 0.012 : 0.003;
+        zoomAt(Math.exp(-delta * sensitivity), event.clientX, event.clientY);
       },
       options,
     );
@@ -264,72 +424,241 @@ export default function Home() {
       options,
     );
 
-    return () => listeners.abort();
-  }, []);
+    return () => {
+      listeners.abort();
+      if (zoomFrame !== null) cancelAnimationFrame(zoomFrame);
+    };
+  }, [cancelProvinceFocus]);
 
-  const visibleReports = getReportsByPeriod(period);
-  const inferredReports = showInferences
-    ? getInferredNeighbors(visibleReports)
-    : undefined;
-  const selection = selected ? visibleReports.get(selected.code) : undefined;
-  const inferredSelection = selected
-    ? inferredReports?.get(selected.code)
-    : undefined;
-  const inferredFrom =
-    inferredSelection && provincesByCode.get(inferredSelection.source);
-  const hasDetails = Boolean(selection || inferredSelection);
-  const viewWidth = fullView.width / view.zoom;
-  const viewHeight = fullView.height / view.zoom;
-  const atInitialView =
-    view.zoom === 1 && view.x === initialView.x && view.y === initialView.y;
-  const provinceGroups = [
-    {
-      label: "มีรายงานในช่วงที่เลือก",
-      items: provinces.filter(({ code }) => visibleReports.has(code)),
-    },
-    {
-      label: "จังหวัดอื่น",
-      items: provinces.filter(({ code }) => !visibleReports.has(code)),
-    },
-  ];
+  const provinceLayers = useMemo(
+    () =>
+      provinces.map((province) => {
+        const peak = measurementsByProvince.get(province.code)?.peak;
+        const level = peak ? getLevel(peak.value) : undefined;
+        const darkLabel = level !== "danger";
+        const colorClass = cn(
+          "[--province-focus-fill:color-mix(in_srgb,var(--province-fill)_80%,var(--background))]",
+          level
+            ? [
+                mapLevelColors[level],
+                "[--map-color:color-mix(in_var(--map-color-space,srgb),var(--map-high)_var(--map-strength),var(--map-low))]",
+                "[--province-fill:var(--map-color)]",
+              ]
+            : "[--province-fill:color-mix(in_srgb,var(--muted-foreground)_18%,var(--background))]",
+        );
+        const colorStyle = peak
+          ? ({
+              "--map-strength": `${getMapStrength(peak.value).toFixed(2)}%`,
+            } as CSSProperties)
+          : undefined;
+        const labelColorClass = cn(
+          darkLabel ? "[--label-ink:black]" : "[--label-ink:white]",
+          (!level || level === "safe") && "dark:[--label-ink:white]",
+        );
+        return {
+          province,
+          level,
+          colorClass,
+          colorStyle,
+          labelColorClass,
+        };
+      }),
+    [],
+  );
 
-  function selectProvince(
-    province: Province | null,
-    origin: "map" | "sidebar",
-  ) {
-    setSelected(province);
-    if (!province) return;
+  useEffect(() => {
+    if (!request) return;
+    const svg = mapSvg.current;
+    const appearance = provinceLayers.find(
+      ({ province }) => province.code === request.code,
+    );
+    const target = svg?.querySelector<SVGPathElement>(
+      `#province-${request.code}`,
+    );
+    if (!svg || !appearance || !target) return;
 
-    if (origin === "sidebar") {
-      setView((current) =>
-        clampMap({
-          ...current,
-          x: province.label[0] - fullView.width / current.zoom / 2,
-          y: province.label[1] - fullView.height / current.zoom / 2,
-        }),
-      );
-    }
+    provinceLift.current?.clear();
+    setSelected(appearance.province);
+    if (request.showDetails)
+      setDialog({ open: true, province: appearance.province });
+
+    const bounds = target.getBBox();
+    const zoom = Math.min(
+      24,
+      fullView.width / Math.max(1, bounds.width * 1.35),
+      fullView.height / Math.max(1, bounds.height * 1.35),
+    );
+    const destination = clampMap({
+      zoom,
+      x: bounds.x + bounds.width / 2 - fullView.width / zoom / 2,
+      y: bounds.y + bounds.height / 2 - fullView.height / zoom / 2,
+    });
+    const { x, y, width } = svg.viewBox.baseVal;
+    const startZoom = fullView.width / width;
+    const startCenterX = x + width / 2;
+    const startCenterY = y + fullView.height / startZoom / 2;
+    const endCenterX = destination.x + fullView.width / zoom / 2;
+    const endCenterY = destination.y + fullView.height / zoom / 2;
+
+    const finish = () => {
+      focusFrame.current = null;
+      pendingLift.current = { appearance, target, view: destination };
+      setView(destination);
+    };
 
     if (
-      (visibleReports.has(province.code) ||
-        inferredReports?.has(province.code)) &&
-      window.matchMedia("(max-width: 860px)").matches
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      (Math.abs(zoom - startZoom) < 0.001 &&
+        Math.hypot(endCenterX - startCenterX, endCenterY - startCenterY) < 0.01)
     ) {
-      requestAnimationFrame(() => {
-        const motion = window.matchMedia(
-          "(prefers-reduced-motion: reduce)",
-        ).matches;
-        resultsPanel.current?.scrollIntoView({
-          behavior: motion ? "instant" : "smooth",
-          block: "start",
-        });
-      });
+      finish();
+      return cancelProvinceFocus;
     }
-  }
 
-  function changeZoom(change: number) {
+    const start = performance.now();
+    function animate(now: number) {
+      const progress = Math.min(1, (now - start) / provinceFocusDuration);
+      if (progress >= 1) {
+        finish();
+        return;
+      }
+      const eased = progress * progress * (3 - 2 * progress);
+      const nextZoom = startZoom * (zoom / startZoom) ** eased;
+      setView(
+        clampMap({
+          zoom: nextZoom,
+          x:
+            startCenterX +
+            (endCenterX - startCenterX) * eased -
+            fullView.width / nextZoom / 2,
+          y:
+            startCenterY +
+            (endCenterY - startCenterY) * eased -
+            fullView.height / nextZoom / 2,
+        }),
+      );
+      focusFrame.current = requestAnimationFrame(animate);
+    }
+
+    focusFrame.current = requestAnimationFrame(animate);
+    return cancelProvinceFocus;
+  }, [cancelProvinceFocus, provinceLayers, request]);
+
+  const provincePaths = useMemo(
+    () =>
+      provinceLayers.map((appearance) => {
+        const { province, level, colorClass, colorStyle } = appearance;
+        const { code, name, path } = province;
+        return (
+          <g className={colorClass} key={code} style={colorStyle}>
+            {/* biome-ignore lint/a11y/useSemanticElements: An SVG path provides the province's clickable shape. */}
+            <path
+              aria-description={
+                level ? levels[level].label : "ไม่มีค่าที่วัดเป็นตัวเลข"
+              }
+              aria-haspopup="dialog"
+              aria-label={name}
+              aria-pressed={selected?.code === code}
+              className="fill-(--province-fill) stroke-none outline-none transition-colors [fill-rule:evenodd] [pointer-events:visibleFill] focus-visible:fill-(--province-focus-fill) group-data-[dragging=true]/map:cursor-grabbing motion-reduce:transition-none"
+              d={path}
+              data-level={level}
+              data-selected={selected?.code === code}
+              id={`province-${code}`}
+              onBlur={(event) => {
+                const label = getProvinceLabel(event.currentTarget);
+                if (label) delete label.dataset.keyboardFocus;
+              }}
+              onClick={() => {
+                if (didDrag.current) return;
+                setSelected(province);
+                setDialog({ open: true, province });
+              }}
+              onFocus={(event) => {
+                if (!event.currentTarget.matches(":focus-visible")) return;
+                const label = getProvinceLabel(event.currentTarget);
+                if (label) label.dataset.keyboardFocus = "true";
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  setSelected(province);
+                  setDialog({ open: true, province });
+                }
+              }}
+              onPointerEnter={(event) => {
+                if (
+                  event.pointerType !== "mouse" ||
+                  drag.current ||
+                  focusFrame.current !== null ||
+                  pendingLift.current
+                )
+                  return;
+                const width = mapSvg.current?.viewBox.baseVal.width;
+                if (width)
+                  provinceLift.current?.enter(
+                    appearance,
+                    event.currentTarget,
+                    fullView.width / width,
+                  );
+              }}
+              onPointerLeave={(event) =>
+                provinceLift.current?.leave(event.currentTarget)
+              }
+              role="button"
+              tabIndex={0}
+            />
+          </g>
+        );
+      }),
+    [provinceLayers, selected?.code],
+  );
+  const provinceLabels = useMemo(
+    () =>
+      provinceLayers.map(
+        ({ province, level, colorClass, colorStyle, labelColorClass }) => {
+          const {
+            code,
+            name,
+            label: [x, y, fontSize],
+          } = province;
+          return (
+            // biome-ignore lint/a11y/noAriaHiddenOnFocusable: The province path already exposes this name.
+            <text
+              aria-hidden="true"
+              className={cn(
+                "fill-(--label-ink) font-[500] transition-transform duration-(--province-lift-duration) ease-in-out [--label-surface:var(--province-fill)] [dominant-baseline:central] [text-anchor:middle] data-[lifted=true]:translate-y-(--province-lift) data-[lifted=reset]:transition-none data-[lifted=true]:ease-[cubic-bezier(.22,.61,.36,1)] motion-reduce:translate-y-0! motion-reduce:transition-none data-[keyboard-focus=true]:not-data-[lifted=true]:[--label-surface:var(--province-focus-fill)] supports-[color:contrast-color(white)]:[fill:contrast-color(var(--label-surface))]",
+                colorClass,
+                labelColorClass,
+                !level &&
+                  "data-[keyboard-focus=true]:not-data-[lifted=true]:[--label-ink:var(--no-report-focus-ink)]",
+              )}
+              clipPath={`url(#province-clip-${code})`}
+              fontSize={fontSize > 9 ? 9 + (fontSize - 9) * 0.55 : fontSize}
+              id={`province-${code}-label`}
+              key={code}
+              style={colorStyle}
+              x={x}
+              y={y}
+            >
+              {name}
+            </text>
+          );
+        },
+      ),
+    [provinceLayers],
+  );
+  const viewWidth = fullView.width / view.zoom;
+  const viewHeight = fullView.height / view.zoom;
+  const borderWidth = Math.min(5, 0.7 + Math.log2(view.zoom) * 0.9);
+  const riverWidth = Math.min(1.15, 0.65 + Math.log2(view.zoom) * 0.12);
+  const atInitialView =
+    view.zoom === 1 && view.x === initialView.x && view.y === initialView.y;
+
+  function changeZoom(factor: number) {
+    cancelProvinceFocus();
+    provinceLift.current?.clear();
     setView((current) => {
-      const zoom = Math.max(1, Math.min(maxZoom, current.zoom + change));
+      const zoom = Math.max(1, Math.min(maxZoom, current.zoom * factor));
       const firstZoom = current.zoom === 1 && selected;
       const centerX = firstZoom
         ? firstZoom.label[0]
@@ -347,6 +676,7 @@ export default function Home() {
 
   function startPan(event: PointerEvent<SVGSVGElement>) {
     if (!event.isPrimary || event.button !== 0) return;
+    cancelProvinceFocus();
     didDrag.current = false;
     const scale = event.currentTarget.getScreenCTM()?.a;
     if (!scale || (event.pointerType === "touch" && view.zoom === 1)) return;
@@ -370,7 +700,7 @@ export default function Home() {
       event.currentTarget.setPointerCapture(event.pointerId);
       didDrag.current = true;
       setIsDragging(true);
-      setHovered(null);
+      provinceLift.current?.clear();
     }
     const overviewPadding = start.startView.zoom === 1 ? 0.12 : 0;
     setView(
@@ -392,513 +722,171 @@ export default function Home() {
   }
 
   return (
-    <div className="water-site">
-      <header className="site-header">
-        <a className="site-brand" href="#top">
-          <span className="brand-icon">
-            {/* <IconDroplet size={20} stroke={1.8} aria-hidden="true" />
-             */}
-             🐀
-          </span>
-          <span>NUUYUNAI</span>
-        </a>
-        <a
-          href="#criteria"
-          className={buttonVariants({
-            variant: "ghost",
-            className: "criteria-link",
-          })}
-        >
-          <IconInfoCircle aria-hidden="true" /> เกณฑ์การแสดงผล
-        </a>
-      </header>
-
-      <main className="atlas-layout" id="top">
-        <aside className="atlas-sidebar" aria-label="ค้นหาและดูข้อมูลรายจังหวัด">
-          <header className="sidebar-intro">
-            <h1>
-              แผนที่สารหนู
-              <br />
-              ในแหล่งน้ำ
-            </h1>
-            <p>เลือกจังหวัดบนแผนที่เพื่อดูข่าวและผลตรวจในพื้นที่</p>
-            <Combobox
-              items={provinces}
-              value={selected}
-              itemToStringLabel={(province: Province) => province.name}
-              itemToStringValue={(province: Province) => province.code}
-              isItemEqualToValue={(a, b) => a.code === b.code}
-              filter={(province, query) =>
-                (province.name + " " + province.english)
-                  .toLowerCase()
-                  .includes(query.trim().toLowerCase())
-              }
-              onValueChange={(province) => selectProvince(province, "sidebar")}
-            >
-              <ComboboxInput
-                className="province-search"
-                aria-label="ค้นหาจังหวัด"
-                placeholder="ค้นหาจังหวัด"
-                showClear
-              >
-                <InputGroupAddon align="inline-start">
-                  <IconSearch aria-hidden="true" />
-                </InputGroupAddon>
-              </ComboboxInput>
-              <ComboboxContent className="province-options">
-                <ComboboxEmpty>ไม่พบชื่อจังหวัด</ComboboxEmpty>
-                <ComboboxList>
-                  {(province: Province) => (
-                    <ComboboxItem key={province.code} value={province}>
-                      {province.name}
-                    </ComboboxItem>
-                  )}
-                </ComboboxList>
-              </ComboboxContent>
-            </Combobox>
-          </header>
-
-          <section
-            className="sidebar-results"
-            ref={resultsPanel}
-            aria-label="ข้อมูลรายจังหวัด"
+    <section
+      className="relative flex min-h-dvh min-w-0 flex-col [--no-report-focus-ink:black] xl:h-[max(630px,100dvh)] dark:[--no-report-focus-ink:white]"
+      id="map"
+      tabIndex={-1}
+    >
+      <div className="relative isolate flex min-h-0 flex-1 flex-col">
+        <div className="relative min-h-[min(70dvh,46rem)] flex-1 overflow-hidden xl:min-h-0">
+          {/* biome-ignore lint/a11y/useSemanticElements: The SVG groups the interactive province paths. */}
+          <svg
+            aria-label="แผนที่เลือกจังหวัดในประเทศไทย"
+            className="group/map absolute inset-0 size-full cursor-grab touch-pan-y select-none data-[dragging=true]:cursor-grabbing data-[zoomed=true]:touch-none"
+            data-dragging={isDragging}
+            data-zoomed={view.zoom > 1}
+            onLostPointerCapture={stopPan}
+            onPointerCancel={stopPan}
+            onPointerDown={startPan}
+            onPointerLeave={(event) => {
+              if (!didDrag.current) stopPan(event);
+            }}
+            onPointerMove={pan}
+            onPointerUp={stopPan}
+            preserveAspectRatio="xMidYMid meet"
+            ref={mapSvg}
+            role="group"
+            viewBox={[view.x, view.y, viewWidth, viewHeight].join(" ")}
           >
-            <div role="status" className="sr-only">
-              {selected &&
-                selection &&
-                `${selected.name} ${selection.entries.length} รายการ`}
-              {selected &&
-                inferredSelection &&
-                `${selected.name} ${inferenceLabel}`}
-            </div>
-            <div className="sidebar-results-bar">
-              {hasDetails ? (
-                <Button
-                  variant="ghost"
-                  className="sidebar-back"
-                  onClick={() => setSelected(null)}
-                >
-                  <IconArrowLeft aria-hidden="true" /> ทุกจังหวัด
-                </Button>
-              ) : (
-                <>
-                  <h2>จังหวัด</h2>
-                  <span>{provinces.length} จังหวัด</span>
-                </>
-              )}
-              <a
-                href="#map"
-                className={buttonVariants({
-                  variant: "ghost",
-                  className: "back-to-map",
-                })}
+            <defs>
+              <clipPath id="thailand-land">{provinceClipShapes}</clipPath>
+              {provinceClipPaths}
+              <g
+                className="pointer-events-none fill-none stroke-[#67a8d8] [stroke-linecap:round] [stroke-linejoin:round] dark:stroke-[#78bde7]"
+                id="thailand-rivers"
+                strokeWidth={riverWidth}
               >
-                <IconMap2 aria-hidden="true" /> กลับไปที่แผนที่
-              </a>
-            </div>
-
-            <ScrollArea
-              className="sidebar-scroll"
-              data-details={hasDetails}
-              key={hasDetails ? selected?.code : "directory"}
-            >
-              {selected && selection ? (
-                <div className="report-feed">
-                  <header className="province-summary">
-                    <div className="summary-heading">
-                      <h2>{selected.name}</h2>
-                      <span>{selection.entries.length} รายการ</span>
-                    </div>
-                    <div className="summary-reading">
-                      <div>
-                        <p>ค่าสูงสุดในช่วงที่เลือก</p>
-                        <strong>
-                          {selection.peak.belowLimit
-                            ? selection.peak.range
-                            : selection.peak.value}{" "}
-                          <small>mg/L</small>
-                        </strong>
-                        {selection.peak.note && (
-                          <span className="summary-note">
-                            {selection.peak.note}
-                          </span>
-                        )}
-                      </div>
-                      <Status level={getReportLevel(selection.peak)} />
-                    </div>
-                  </header>
-                  {selection.entries.map((report) => (
-                    <ReportCard key={report.href} report={report} />
-                  ))}
-                </div>
-              ) : selected && inferredSelection && inferredFrom ? (
-                <Alert className="inference-note" role="note">
-                  <IconInfoCircle aria-hidden="true" />
-                  <AlertTitle>
-                    {selected.name} · {inferenceLabel}
-                  </AlertTitle>
-                  <AlertDescription>
-                    สีอ้างอิงจากรายงานในจังหวัด{inferredFrom.name}ที่มีเขตติดต่อกัน (
-                    {getReportDateLabel(inferredSelection.report)})
-                    การยืนยันคุณภาพน้ำในพื้นที่ต้องอาศัยผลตรวจจากจังหวัด{selected.name}
-                  </AlertDescription>
-                </Alert>
-              ) : (
-                <div className="province-directory">
-                  {provinceGroups.map(
-                    ({ label, items }) =>
-                      items.length > 0 && (
-                        <section
-                          key={label}
-                          className="directory-group"
-                          aria-label={label}
-                        >
-                          <h3>{label}</h3>
-                          {items.map((province) => {
-                            const entries = visibleReports.get(province.code);
-                            const inference = inferredReports?.get(
-                              province.code,
-                            );
-                            return (
-                              <Button
-                                key={province.code}
-                                variant="ghost"
-                                className="province-row"
-                                aria-label={"เลือก " + province.name}
-                                aria-pressed={selected?.code === province.code}
-                                onClick={() =>
-                                  selectProvince(province, "sidebar")
-                                }
-                              >
-                                <span>{province.name}</span>
-                                <span className="province-row-meta">
-                                  {entries ? (
-                                    <>
-                                      <span
-                                        className="directory-dot"
-                                        data-level={getReportLevel(
-                                          entries.peak,
-                                        )}
-                                        aria-hidden="true"
-                                      />
-                                      {entries.entries.length} รายการ
-                                    </>
-                                  ) : inference ? (
-                                    "คาดคะเน"
-                                  ) : null}
-                                  <IconChevronRight aria-hidden="true" />
-                                </span>
-                              </Button>
-                            );
-                          })}
-                        </section>
-                      ),
-                  )}
-                </div>
-              )}
-            </ScrollArea>
-            <div className="sidebar-footnote">
-              <IconCalendar size={15} aria-hidden="true" /> ข้อมูลถึง 22 พ.ย. 2569
-            </div>
-          </section>
-        </aside>
-
-        <section
-          className="atlas-map"
-          id="map"
-          tabIndex={-1}
-          aria-label="แผนที่ประเทศไทย"
-        >
-          <div className="map-toolbar">
-            <span className="map-gesture-hint">
-              คลิกลากหรือเลื่อนสองนิ้ว · จีบนิ้วเพื่อซูม
-            </span>
-            <div className="period-bar">
-              <span id="period-label">ช่วงเวลาเผยแพร่</span>
-              <ToggleGroup
-                aria-labelledby="period-label"
-                className="period-picker"
-                value={[period]}
-                onValueChange={([value]) => {
-                  const nextPeriod = periodOptions.find(
-                    (option) => option === value,
-                  );
-                  if (nextPeriod) setPeriod(nextPeriod);
-                }}
-              >
-                {periodOptions.map((option) => (
-                  <ToggleGroupItem key={option} value={option}>
-                    {reportPeriods[option]}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            </div>
-            <div className="inference-toggle">
-              <Label htmlFor="show-inferences">แสดงการคาดคะเน</Label>
-              <Switch
-                id="show-inferences"
-                checked={showInferences}
-                onCheckedChange={setShowInferences}
-                aria-describedby="map-color-guide"
-              />
-            </div>
-          </div>
-
-          <div className="map-canvas">
-            {hovered && (
-              <div className="map-hover" aria-hidden="true">
-                {hovered.name}
-                {inferredReports?.has(hovered.code) && " · " + inferenceLabel}
-              </div>
-            )}
-            <svg
-              ref={mapSvg}
-              className="province-map"
-              data-zoomed={view.zoom > 1}
-              data-dragging={isDragging}
-              viewBox={[view.x, view.y, viewWidth, viewHeight].join(" ")}
-              role="group"
-              aria-label="แผนที่เลือกจังหวัดในประเทศไทย"
-              onPointerDown={startPan}
-              onPointerMove={pan}
-              onPointerUp={stopPan}
-              onPointerCancel={stopPan}
-              onPointerLeave={(event) => {
-                if (!didDrag.current) stopPan(event);
-              }}
-              onLostPointerCapture={stopPan}
-            >
-              <defs>
-                <pattern
-                  id="inference-hatch"
-                  width="6"
-                  height="6"
-                  patternUnits="userSpaceOnUse"
-                  patternTransform="rotate(45)"
-                >
+                {thailandRivers.rivers.map(({ id, name, path }) => (
                   <path
-                    d="M 0 0 V 6"
-                    stroke="var(--map-label)"
-                    strokeOpacity=".36"
-                    strokeWidth="1.35"
+                    d={path}
+                    data-river={name}
+                    key={id}
+                    vectorEffect="non-scaling-stroke"
                   />
-                </pattern>
-              </defs>
-              <g className="geo-captions" aria-hidden="true">
-                <text x="99" y="226">
-                  เมียนมา
-                </text>
-                <text x="447" y="77">
-                  ลาว
-                </text>
-                <text x="468" y="320">
-                  กัมพูชา
-                </text>
-                <text x="330" y="476">
-                  อ่าวไทย
-                </text>
-                <text x="107" y="475">
-                  ทะเลอันดามัน
-                </text>
-                <text x="427" y="618">
-                  มาเลเซีย
-                </text>
-              </g>
-              {provinces.map((province) => {
-                const { code, name, path } = province;
-                const inference = inferredReports?.get(code);
-                const report =
-                  visibleReports.get(code)?.peak ?? inference?.report;
-                return (
-                  <g key={code}>
-                    <path
-                      className="province-shape"
-                      d={path}
-                      data-level={report ? getReportLevel(report) : undefined}
-                      data-inferred={inference ? true : undefined}
-                      data-selected={selected?.code === code}
-                      style={
-                        report
-                          ? ({
-                              "--map-strength": getMapStrength(report) + "%",
-                            } as CSSProperties)
-                          : undefined
-                      }
-                      aria-label={name}
-                      aria-description={inference ? inferenceLabel : undefined}
-                      aria-pressed={selected?.code === code}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => {
-                        if (!didDrag.current) selectProvince(province, "map");
-                      }}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          selectProvince(province, "sidebar");
-                        }
-                      }}
-                      onPointerEnter={(event) => {
-                        if (event.pointerType === "mouse" && !drag.current)
-                          setHovered(province);
-                      }}
-                      onPointerLeave={() => setHovered(null)}
-                    />
-                    {inference && (
-                      <path
-                        className="inference-hatch"
-                        d={path}
-                        aria-hidden="true"
-                      />
-                    )}
-                  </g>
-                );
-              })}
-              <g className="province-labels" aria-hidden="true">
-                {provinces.map(({ code, name, label: [x, y, clearance] }) => {
-                  if (reportLabelCodes.has(code) && visibleReports.has(code))
-                    return null;
-                  const fontSize = Math.max(5.5, 9.5 / view.zoom);
-                  if (
-                    name.replace(/\p{M}/gu, "").length * fontSize * 0.2 >
-                    clearance
-                  )
-                    return null;
-                  return (
-                    <text
-                      key={code}
-                      x={x}
-                      y={y}
-                      fontSize={fontSize}
-                      data-hovered={hovered?.code === code}
-                    >
-                      {name}
-                    </text>
-                  );
-                })}
-              </g>
-              <g className="geo-labels" aria-hidden="true">
-                {labels.map(({ code, x, y, edge, anchor }) => {
-                  const province = provincesByCode.get(code);
-                  if (!province || !visibleReports.has(code)) return null;
-                  const [cx, cy] = province.label;
-                  return (
-                    <g key={code} data-selected={selected?.code === code}>
-                      <line x1={cx} y1={cy} x2={edge} y2={y - 4} />
-                      <circle cx={cx} cy={cy} r={2.6} />
-                      <text x={x} y={y} textAnchor={anchor}>
-                        {province.name}
-                        {code === "80" && (
-                          <tspan className="historical-label" x={x} dy="15">
-                            ผลตรวจปี 2530
-                          </tspan>
-                        )}
-                      </text>
-                    </g>
-                  );
-                })}
-              </g>
-            </svg>
-            <ButtonGroup className="map-tools" aria-label="ปรับมุมมองแผนที่">
-              <Button
-                variant="outline"
-                size="icon-lg"
-                onClick={() => changeZoom(-0.5)}
-                disabled={view.zoom <= 1}
-                aria-label="ย่อแผนที่"
-              >
-                <IconMinus />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon-lg"
-                onClick={() => setView(initialView)}
-                disabled={atInitialView}
-                aria-label="คืนมุมมองเริ่มต้น"
-              >
-                <IconRestore />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon-lg"
-                onClick={() => changeZoom(0.5)}
-                disabled={view.zoom >= maxZoom}
-                aria-label="ขยายแผนที่"
-              >
-                <IconPlus />
-              </Button>
-            </ButtonGroup>
-            <div className="map-credit">
-              <a
-                href="https://github.com/GeoThai/boundaries/tree/v2026.10.23"
-                target="_blank"
-                rel="noreferrer"
-              >
-                GeoThai · OCHA COD-AB · Royal Thai Survey Department
-              </a>
-            </div>
-          </div>
-
-          <Card className="map-legend" id="criteria" tabIndex={-1}>
-            <CardContent className="legend-content">
-              <h2 className="legend-heading">
-                ระดับสารหนู <span>mg/L</span>
-              </h2>
-              <div className="legend-items">
-                {legend.map((level) => (
-                  <div key={level} data-level={level}>
-                    <span className="legend-swatch" aria-hidden="true" />
-                    <span>
-                      {levels[level].label} <b>{levels[level].range}</b>
-                    </span>
-                  </div>
                 ))}
-                <div>
-                  <span className="legend-swatch" aria-hidden="true" />
-                  <span>ไม่มีรายงานในช่วงที่เลือก</span>
-                </div>
-                {showInferences && (
-                  <div>
+              </g>
+            </defs>
+            <g className="transition-opacity duration-200 ease-in-out group-has-data-[raised=true]/map:opacity-55 motion-reduce:transition-none">
+              {provincePaths}
+              {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: This path draws shared borders without an interactive role. */}
+              <path
+                aria-hidden="true"
+                className="pointer-events-none fill-none stroke-white [stroke-linecap:round] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]"
+                d={provinceBorders}
+                strokeWidth={borderWidth}
+              />
+              <use
+                className="pointer-events-none"
+                clipPath="url(#thailand-land)"
+                href="#thailand-rivers"
+              />
+            </g>
+            <ProvinceLift borderWidth={borderWidth} ref={provinceLift} />
+            <g
+              className="pointer-events-none"
+              style={
+                {
+                  "--province-lift-duration": `${liftDuration}ms`,
+                } as CSSProperties
+              }
+            >
+              {provinceLabels}
+            </g>
+          </svg>
+          <SidebarTrigger
+            aria-label="เปิดรายการจังหวัด"
+            className="absolute top-3 left-3 z-1 size-11 rounded-lg bg-background md:hidden dark:bg-background"
+            variant="outline"
+          />
+        </div>
+        <div className="flex flex-col gap-2 p-3 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end xl:contents">
+          <Item
+            className="bg-card xl:absolute xl:bottom-2 xl:left-3 xl:w-56"
+            variant="outline"
+          >
+            <ItemContent>
+              <ItemTitle>สารหนูในน้ำผิวดิน</ItemTitle>
+              <ItemDescription>
+                ค่าสูงสุดที่วัดได้ในชุด CSV ของแต่ละจังหวัด (mg/L)
+              </ItemDescription>
+            </ItemContent>
+            <ItemContent>
+              <ul className="grid gap-1">
+                {legend.map((level) => (
+                  <li
+                    className={cn(legendRow, mapLevelColors[level])}
+                    key={level}
+                  >
                     <span
-                      className="legend-swatch legend-inference"
                       aria-hidden="true"
+                      className={cn(legendSwatch, legendGradient)}
                     />
-                    <span>{inferenceLabel}</span>
-                  </div>
-                )}
-              </div>
-              <p id="map-color-guide">
-                สีเข้มขึ้นตามค่าที่รายงาน ลายเฉียงอ้างอิงจากจังหวัดที่มีเขตติดต่อกันโดยตรง
-              </p>
-            </CardContent>
-          </Card>
-        </section>
-      </main>
+                    <span>
+                      {levels[level].label}{" "}
+                      <span className={legendNote}>{levels[level].range}</span>
+                    </span>
+                  </li>
+                ))}
+                <li className={legendRow}>
+                  <span
+                    aria-hidden="true"
+                    className={cn(legendSwatch, unclassifiedColor)}
+                  />
+                  <span>ไม่มีค่าที่วัดเป็นตัวเลขในชุดนี้</span>
+                </li>
+              </ul>
+            </ItemContent>
+            <ItemContent className="w-full">
+              <ItemDescription className="text-[11px]">
+                แนวแม่น้ำจาก{" "}
+                <a className="underline" href={thailandRivers.sources.marine}>
+                  กรมเจ้าท่า
+                </a>{" "}
+                และ{" "}
+                <a className="underline" href={thailandRivers.sources.osm}>
+                  © OpenStreetMap
+                </a>
+              </ItemDescription>
+            </ItemContent>
+          </Item>
 
-      <footer className="site-footer">
-        <p>
-          ผลตรวจใช้กับตัวอย่างน้ำ ณ จุดและเวลาที่ระบุ
-          การดื่มหรือใช้น้ำให้ยึดคำแนะนำของหน่วยงานในพื้นที่
-        </p>
-        <span>
-          ขอบเขตจังหวัดปรับเป็นภาพเวกเตอร์ ·{" "}
-          <a
-            href="https://creativecommons.org/licenses/by/3.0/igo/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            CC BY 3.0 IGO
-          </a>
-          {" · "}
-          <a
-            href="https://creativecommons.org/licenses/by/4.0/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            ชื่อจังหวัด CC BY 4.0
-          </a>
-        </span>
-      </footer>
-    </div>
+          <div className="self-end xl:absolute xl:right-6 xl:bottom-2">
+            <Button size="lg">
+              <IconSparklesFilled /> คุยกับหนู AI
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <Dialog
+        onOpenChange={(open) => setDialog((current) => ({ ...current, open }))}
+        open={dialog.open}
+      >
+        <DialogContent className="sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle className="font-semibold text-xl">
+              {dialog.province
+                ? `จังหวัด ${dialog.province.name}`
+                : "วิธีใช้น้ำอย่างปลอดภัย"}
+            </DialogTitle>
+            <DialogDescription>
+              {dialog.province
+                ? "ข้อมูลคุณภาพน้ำและคำแนะนำในพื้นที่"
+                : "สำหรับกรณีสงสัยว่ามีสารหนูในแหล่งน้ำ"}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="no-scrollbar scroll-fade -mx-4 max-h-[50vh] overflow-y-auto px-4 py-1">
+            {dialog.province ? (
+              <ProvinceWaterDetails
+                code={dialog.province.code}
+                key={dialog.province.code}
+              />
+            ) : (
+              <WaterUseGuide />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </section>
   );
 }
