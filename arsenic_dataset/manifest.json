@@ -1,0 +1,172 @@
+[
+  {
+    "path": "arsenic_aggregate_context.csv",
+    "bytes": 15214,
+    "sha256": "173235be6a6b007ef28ce50f589ff9b2e4784efcf931fe4e2b05459a967fd114"
+  },
+  {
+    "path": "arsenic_dataset.csv",
+    "bytes": 1883705,
+    "sha256": "3e33e21d8cdab8daf2657e0db3310090e7f16e1a40180f0cfeeb8d4f0873316a"
+  },
+  {
+    "path": "arsenic_observations_all.csv",
+    "bytes": 4087173,
+    "sha256": "62c605a62e7762aa04df016cffbf3bceea228917205a46d0603b3321924363ef"
+  },
+  {
+    "path": "arsenic_source_tables.jsonl",
+    "bytes": 1533549,
+    "sha256": "0de563e46a6efa2d3899ae53a95a1071b7cd197504e0ec448e73d1404d2af1af"
+  },
+  {
+    "path": "data_dictionary.csv",
+    "bytes": 11658,
+    "sha256": "267364f7481c5187da36f5777669a1b4c6dcae9d1f6fcdcd27c729ae9c115de3"
+  },
+  {
+    "path": "extraction_issues.csv",
+    "bytes": 44,
+    "sha256": "c85fe5cec9ece6356f9080dc9068837de94726025cc9e09205705743ff79fdfe"
+  },
+  {
+    "path": "model_contract.json",
+    "bytes": 1575,
+    "sha256": "caccdd5823f8e76e2b5790c26cbf0359b678949364da4535c2834b6e7068b3c9"
+  },
+  {
+    "path": "non_observation_table_dispositions.csv",
+    "bytes": 2034,
+    "sha256": "980d2553934cf13db04645ae9bec699fcfc8e6939d36fe39b8d8f3b1fcbd349e"
+  },
+  {
+    "path": "pipeline/build_dataset.py",
+    "bytes": 28931,
+    "sha256": "6e168d1f6c3f6a50181a2df577066dbb40b2caf7cae6be645e5fa2ec2f304815"
+  },
+  {
+    "path": "pipeline/extract_locations.py",
+    "bytes": 1187,
+    "sha256": "87dad43ed1a740ac885bec83873a70f48559a6a4d17ead10181aadece4f64a96"
+  },
+  {
+    "path": "pipeline/extract_standard.py",
+    "bytes": 2287,
+    "sha256": "25e3acc369da37da750c9312ee470caaf346bd3731f1ee97652006493285fff1"
+  },
+  {
+    "path": "pipeline/finalize_package.py",
+    "bytes": 34649,
+    "sha256": "9690dd5acd6d0562cf20489bfa34cbb57bf8d057037848bd2ecefd5e0a053540"
+  },
+  {
+    "path": "pipeline/inventory_sources.py",
+    "bytes": 688,
+    "sha256": "4305877a17d9f2505d5caf323ba4b98bdb017cc5da514f3e2629c54ced94a594"
+  },
+  {
+    "path": "pipeline/ocr.ps1",
+    "bytes": 2468,
+    "sha256": "793fa726d6b129756d95c4dc6b4f412cc99b0ca59698b6dbbddfcfe36c9664d6"
+  },
+  {
+    "path": "pipeline/prepare_ocr.py",
+    "bytes": 1421,
+    "sha256": "598c7233280ec07a7460888e98bdb08af2bed760ed144aa4f3b863ad0f1f7ba1"
+  },
+  {
+    "path": "pipeline/render.py",
+    "bytes": 708,
+    "sha256": "acf9c796ecb89656c812d4c6d2df0b1334a5ca8b357280a0d96984bf7bf58e96"
+  },
+  {
+    "path": "pipeline/requirements.txt",
+    "bytes": 28,
+    "sha256": "44f31d374f59fe513af0efd781d96011cca1eed9286bbca792605f5a4c56854f"
+  },
+  {
+    "path": "pipeline/work/inventory.json",
+    "bytes": 28367,
+    "sha256": "d9789ec64ebda9e2deee04e50130298c4a4eee87db0e2d8dcfbaabdb2a2346dd"
+  },
+  {
+    "path": "prediction_features.csv",
+    "bytes": 89830,
+    "sha256": "e63c0632ec3fedd8453c728b3cbad1f71d01be3f659731d0aa4b11fd9fb54cd4"
+  },
+  {
+    "path": "prediction_targets.csv",
+    "bytes": 27959,
+    "sha256": "9221342944ed6ba032a59535b0a01f4e643575f98705245decdc073dd8a445c6"
+  },
+  {
+    "path": "README_TH.md",
+    "bytes": 12130,
+    "sha256": "4317b8622e5b29c493e0da0746ac733777fd2bdf3f1c159daee6e632af6efdd8"
+  },
+  {
+    "path": "recommended_splits.csv",
+    "bytes": 25242,
+    "sha256": "26fc1e87706ffb0a807c8ef6b0bd103ec5edfd00d7c6b6d46736e377ca07c36a"
+  },
+  {
+    "path": "sediment_context.csv",
+    "bytes": 9874,
+    "sha256": "3b09048cf6546c1a10a77b9520ae9ed4187692cd521eab2aa26a8f69d4229258"
+  },
+  {
+    "path": "source_coverage.csv",
+    "bytes": 14280,
+    "sha256": "6c1acdef8cf995aa5d4826c483c02743e575b5cad8bf15f35fabe20c1ae6db71"
+  },
+  {
+    "path": "source_inventory.csv",
+    "bytes": 16095,
+    "sha256": "b0ba648eb5c810f7cc320d19203d29aaae89cffcca5649d62ebb2606bc5aec55"
+  },
+  {
+    "path": "source_page_text.jsonl",
+    "bytes": 10434417,
+    "sha256": "650f1b8dc9e3229216d599a24d7f6f77bece3f8aa1cdd36f0a5713c5bb114b3e"
+  },
+  {
+    "path": "source_quality_notes.csv",
+    "bytes": 2594,
+    "sha256": "02bd69a47752caac8aa7b0bb98f57347379d0c17deca3df9f79b4155c9dea8ae"
+  },
+  {
+    "path": "spatial_classification_dataset.csv",
+    "bytes": 89430,
+    "sha256": "dd40273452142636dbe75780b8f34947a6ad39819844e1d325cf1a2437d50724"
+  },
+  {
+    "path": "station_registry.csv",
+    "bytes": 144315,
+    "sha256": "2c90e2a6c41844751a137538a0afdd7a7b76bfe77c956edd1c08d65e5578936f"
+  },
+  {
+    "path": "summary.json",
+    "bytes": 3312,
+    "sha256": "40be83ba83d3e84577589479f5d59c1cd74fe4afc35fe52ed28eb47cefab52e2"
+  },
+  {
+    "path": "table_coverage.csv",
+    "bytes": 175054,
+    "sha256": "1a865263b1acd9d204565fe5367aa23c60cdb07212ff8aa2c775fee4c92a795d"
+  },
+  {
+    "path": "unresolved_and_aggregate_tables.jsonl",
+    "bytes": 371415,
+    "sha256": "e114f67d720644e2d01e41587b3f0547893d3f5c84c8aa9a5a62584bc35e4298"
+  },
+  {
+    "path": "validation_summary.csv",
+    "bytes": 379,
+    "sha256": "34e4246a816ea97c91ebe24fbfa3ef05c7ffe6f6c8599f698b3312be38f60a54"
+  },
+  {
+    "path": "verified_extraction_examples.csv",
+    "bytes": 215,
+    "sha256": "52826b02e6110d857ebf026454a4a1b690f98de5265e23945497f13a20612ed8"
+  }
+]

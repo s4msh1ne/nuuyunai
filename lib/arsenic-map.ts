@@ -9,6 +9,6 @@ export function getMapStrength(value: number) {
     case "risk":
       return (Math.log(value / arsenicStandard) / Math.log(50)) * 100;
     case "danger":
-      return (1 - 0.5 / value) * 100;
+      return (1 - (arsenicStandard * 50) / value) * 100;
   }
 }

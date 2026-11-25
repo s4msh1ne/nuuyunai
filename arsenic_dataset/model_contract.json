@@ -1,0 +1,50 @@
+{
+  "purpose": "predict probability that arsenic concentration exceeds 10 ug/L for the specified water source and sampling period; not individual health-risk estimation",
+  "reference": {
+    "url": "https://www.who.int/news-room/fact-sheets/detail/arsenic",
+    "value_ug_l": 10,
+    "type": "provisional WHO drinking-water guideline"
+  },
+  "target": "exceeds_10ug_l",
+  "recommended_predictors": [
+    "latitude",
+    "longitude",
+    "sample_year",
+    "sample_month",
+    "sample_matrix"
+  ],
+  "optional_predictors": [
+    "province"
+  ],
+  "join_key": "record_id",
+  "forbidden_predictors": [
+    "arsenic_ug_l",
+    "arsenic_raw",
+    "arsenic_guideline_ratio",
+    "censor_limit_ug_l",
+    "exceeds_10ug_l",
+    "arsenic_screening_class",
+    "result_status",
+    "source_file",
+    "source_page",
+    "record_id",
+    "duplicate_of",
+    "event_key",
+    "sampling_round"
+  ],
+  "evaluation": [
+    "station-group holdout",
+    "spatial blocks once CRS and coordinates validated",
+    "temporal holdout",
+    "PR-AUC, ROC-AUC, sensitivity, specificity, Brier score and calibration"
+  ],
+  "deployment_requirements": [
+    "independent laboratory validation in deployment area",
+    "drinking-water or tap-water data matched to actual supply system",
+    "spatial coverage and distance-to-observation limits",
+    "uncertainty intervals and abstain outside observed domain",
+    "surface-water results do not certify tap-water safety"
+  ],
+  "training_performed": false,
+  "health_risk_percentages_available": false
+}

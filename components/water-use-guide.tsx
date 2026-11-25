@@ -60,7 +60,7 @@ export function getWaterUseAdvice(value?: number) {
       household: "ตรวจประกาศในพื้นที่ก่อนใช้น้ำจากแม่น้ำโดยตรง",
     };
   }
-  if (value <= 0.035) {
+  if (value <= 35) {
     return {
       title: "เปลี่ยนน้ำสำหรับดื่มและทำอาหาร",
       drinking: alternateDrinkingWater,
@@ -68,7 +68,7 @@ export function getWaterUseAdvice(value?: number) {
       household: "อาบน้ำหรือซักผ้าได้เมื่อประกาศท้องถิ่นอนุญาต ดูแลเด็กเล็กไม่ให้กลืนน้ำ",
     };
   }
-  if (value < 0.1) {
+  if (value < 100) {
     return {
       title: "แยกน้ำดื่มออกจากน้ำใช้",
       drinking: alternateDrinkingWater,
@@ -77,7 +77,7 @@ export function getWaterUseAdvice(value?: number) {
         "ซักผ้าได้ตามประกาศในพื้นที่ หากต้องอาบน้ำ ให้ระวังน้ำเข้าปากและใช้น้ำสะอาดกับเด็กเล็ก",
     };
   }
-  if (value < 0.5) {
+  if (value < 500) {
     return {
       title: "เปลี่ยนแหล่งน้ำดื่ม",
       drinking: alternateDrinkingWater,
@@ -156,7 +156,7 @@ function WaterReserve() {
 
 export function WaterUseGuide({ value }: { value?: number }) {
   const advice = getWaterUseAdvice(value);
-  const critical = value !== undefined && value >= 0.5;
+  const critical = value !== undefined && value >= 500;
   const steps = [
     {
       title: advice.title,
