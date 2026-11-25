@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/sidebar";
 import {
   formatMeasurement,
+  formatMeasurementPeriod,
   getLevel,
   levels,
   measurementsByProvince,
@@ -39,8 +40,8 @@ const provinceGroups = [
   { id: "risk", label: levels.risk.label },
   { id: "threshold", label: levels.threshold.label },
   { id: "safe", label: levels.safe.label },
-  { id: "unquantified", label: "มีจุดตรวจ แต่ไม่มีค่าตัวเลข" },
-  { id: "unknown", label: "ไม่มีผลตรวจในชุดข้อมูล" },
+  { id: "unquantified", label: "มีผลตรวจแบบ ND หรือขีดจำกัดการรายงาน" },
+  { id: "unknown", label: "ไม่มีผลตรวจน้ำผิวดินในชุดนี้" },
 ] as const;
 
 const provinces = mapProvinces
@@ -82,8 +83,8 @@ function LocalWaterSummary({
               </p>
               {peak ? (
                 <p>
-                  เคยวัดได้สูงสุด {formatMeasurement(peak)} · {peak.month}{" "}
-                  {peak.year}
+                  เคยวัดได้สูงสุด {formatMeasurement(peak)} ·{" "}
+                  {formatMeasurementPeriod(peak)}
                 </p>
               ) : (
                 <p>{data ? "ไม่มีค่าที่วัดเป็นตัวเลขในชุดนี้" : "ไม่มีผลตรวจในชุดข้อมูลนี้"}</p>

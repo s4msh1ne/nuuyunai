@@ -2,9 +2,11 @@ type AreaNews = {
   provinces: string[];
   title: string;
   source: string;
-  date: string;
+  date?: string;
   href: string;
   image?: string;
+  kind?: "monitoring";
+  waterResults?: Record<string, { location: string; valueMgL: number }>;
 };
 
 // Links provide local context. They are never read by the map's measurement logic.
@@ -128,8 +130,232 @@ const news: AreaNews[] = [
     date: "ข้อมูลย้อนหลัง",
     href: "https://kb.psu.ac.th/items/c79bff8f-b856-474b-879d-db6246065e19",
   },
+  {
+    provinces: ["37", "49", "34"],
+    title: "ผลตรวจสารหนูในแม่น้ำโขงที่มุกดาหาร อำนาจเจริญ และอุบลราชธานี",
+    source: "สคพ. 12",
+    date: "22 พ.ย. 2569",
+    href: "https://epo12.pcd.go.th/th/news/detail/194374",
+  },
+  {
+    provinces: ["19"],
+    title: "ผลตรวจสารหนูและโลหะหนักในตะกอนดินคลองหนองน้ำเขียวและห้วยตะเข้ จ.สระบุรี",
+    source: "Thai PBS",
+    date: "26 มิ.ย. 2569",
+    href: "https://www.thaipbs.or.th/news/content/507542",
+  },
+  {
+    provinces: ["58"],
+    title: "สคพ. 1 เก็บตัวอย่างน้ำและตะกอนเพื่อติดตามสารหนูในแม่น้ำสาละวินและลำน้ำสาขา",
+    source: "สคพ. 1",
+    date: "11 ก.ย. 2569",
+    href: "https://epo01.pcd.go.th/th/news/detail/192904",
+  },
+  {
+    provinces: ["52", "54", "55", "56"],
+    title: "เก็บตัวอย่างน้ำผิวดินในลำปาง พะเยา แพร่ และน่าน",
+    source: "สคพ. 2",
+    date: "20 พ.ย. 2569",
+    href: "https://epo02.pcd.go.th/th/news/detail/194285",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["62", "60", "66"],
+    title: "ติดตามคุณภาพน้ำแม่น้ำปิง เจ้าพระยา บึงบอระเพ็ด และบึงสีไฟ",
+    source: "สคพ. 4",
+    date: "20 พ.ย. 2569",
+    href: "https://epo04.pcd.go.th/th/news/detail/194282",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["90"],
+    title: "เก็บตัวอย่างน้ำในทะเลสาบสงขลาฝั่งจังหวัดสงขลา",
+    source: "สคพ. 16",
+    date: "16 พ.ย. 2569",
+    href: "https://epo16.pcd.go.th/th/news/detail/194235",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["94", "95", "96"],
+    title: "ติดตามคุณภาพน้ำแม่น้ำสายบุรีในปัตตานี ยะลา และนราธิวาส",
+    source: "สคพ. 16",
+    date: "10 พ.ย. 2569",
+    href: "https://epo16.pcd.go.th/th/news/detail/194095",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["51"],
+    title: "จ.ลำพูน หารือการแก้ปัญหาคุณภาพน้ำแม่น้ำกวง",
+    source: "สำนักงานประชาสัมพันธ์จังหวัดลำพูน",
+    date: "6 พ.ย. 2569",
+    href: "https://lamphun.prd.go.th/th/content/category/detail/id/33/iid/557941",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["71"],
+    title: "เก็บตัวอย่างน้ำและตะกอนตรวจโลหะหนักหลังฝายบ้านเหมืองสองท่อชำรุด",
+    source: "NBT กาญจนบุรี",
+    date: "29 ก.ย. 2569",
+    href: "https://nbtkanchanaburi.prd.go.th/th/content/category/detail/id/2997/iid/546315",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["76", "77"],
+    title: "ติดตามคุณภาพน้ำในลุ่มน้ำเพชรบุรี–ประจวบคีรีขันธ์",
+    source: "สคพ. 8",
+    date: "30 พ.ย. 2568",
+    href: "https://epo08.pcd.go.th/th/news/detail/186385",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["18", "72", "73", "74"],
+    title: "ตรวจคุณภาพน้ำแม่น้ำท่าจีนและลำน้ำใกล้เคียงใน 4 จังหวัด",
+    source: "สคพ. 5",
+    date: "24 พ.ย. 2568",
+    href: "https://epo05.pcd.go.th/th/news/detail/186211",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["70", "75", "76"],
+    title: "เฝ้าระวังคุณภาพน้ำสาขาลุ่มน้ำแม่กลองในราชบุรี สมุทรสงคราม และเพชรบุรี",
+    source: "สคพ. 8",
+    date: "7 ก.ค. 2568",
+    href: "https://epo08.pcd.go.th/th/news/detail/183613",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["19"],
+    title: "ผลตรวจน้ำผิวดินห้วยตะเข้ จ.สระบุรี พบสารหนูและตะกั่วเกินเกณฑ์",
+    source: "Thai PBS",
+    date: "11 มิ.ย. 2569",
+    href: "https://www.thaipbs.or.th/news/content/506971",
+  },
+  {
+    provinces: ["65"],
+    title: "สคพ. 3 หารือแก้ปัญหาสารหนูในน้ำประปาบาดาล ต.หนองกุลา จ.พิษณุโลก",
+    source: "สคพ. 3",
+    date: "19 ต.ค. 2569",
+    href: "https://epo03.pcd.go.th/th/news/detail/193611",
+  },
+  {
+    provinces: ["91"],
+    title: "ติดตามคุณภาพน้ำคลองมำบังและคลองละงู จ.สตูล",
+    source: "สคพ. 16",
+    date: "12 พ.ย. 2569",
+    href: "https://epo16.pcd.go.th/th/news/detail/194141",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["34", "37", "33", "35", "49"],
+    title: "เก็บตัวอย่างติดตามคุณภาพน้ำผิวดินจาก 11 แหล่งน้ำในพื้นที่ สคพ. 12",
+    source: "สคพ. 12",
+    date: "13 พ.ย. 2569",
+    href: "https://epo12.pcd.go.th/th/news/detail/194184",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["61"],
+    title: "ติดตามคุณภาพน้ำแม่น้ำน่าน ยม และสะแกกรัง",
+    source: "สคพ. 4",
+    date: "3 ก.ย. 2569",
+    href: "https://epo04.pcd.go.th/th/news/detail/192758",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["16", "19", "25", "26", "27"],
+    title: "รายงานคุณภาพน้ำผิวดินในลพบุรี สระบุรี นครนายก ปราจีนบุรี และสระแก้ว",
+    source: "สคพ. 7",
+    date: "ก.ค. 2569",
+    href: "https://epo07.pcd.go.th/th/view/?file=rTMjMT1jql5ZZ202MmM0BTxlrQEjAz02qmIZZz05Mmq0ZJxjrQSjZJ0lqmMZZz0jMmW0YJx2rQEjBT03qmEZYJ1yM2k0nJyzrP9jMJ1fq2yZMz0iM3I0nJx5rQIjZJ0iq2EZLJ1iM2k0pTy1rP8WewEb3Q&n=%E0%B8%A3%E0%B8%B2%E0%B8%A2%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%AA%E0%B8%96%E0%B8%B2%E0%B8%99%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%93%E0%B9%8C%E0%B8%84%E0%B8%B8%E0%B8%93%E0%B8%A0%E0%B8%B2%E0%B8%9E%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B9%81%E0%B8%AB%E0%B8%A5%E0%B9%88%E0%B8%87%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%9C%E0%B8%B4%E0%B8%A7%E0%B8%94%E0%B8%B4%E0%B8%99+4_2569&t=GTMgq2qxqS9cMUug",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["63", "64", "65", "67", "53"],
+    title: "ติดตามคุณภาพน้ำคลองสาขาในพื้นที่ สคพ. 3",
+    source: "สคพ. 3",
+    date: "17 มิ.ย. 2569",
+    href: "https://epo03.pcd.go.th/th/news/detail/191257",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["30", "31", "32", "36"],
+    title: "รายงานคุณภาพน้ำผิวดินในกลุ่มจังหวัดนครชัยบุรินทร์",
+    source: "สคพ. 11",
+    date: "ปีงบประมาณ 2568",
+    href: "https://epo11.pcd.go.th/th/download/?file=oJM3MRkjoF5aBKD3nGA4AaNmoGu3BHjkoGqaZ3D3nGq4ZKNmoGO3A0jkoGMaZaDjnGW4YKN0oGO3ARj5oGIaAaD5nGS4A3NmoGq3A0jkoGAaZUD3nGS4AaNloGO3ZxjgoJIaoUEcnJM4Y3OyoJk3nHkzoF9aqKEcnGA4AaNkoF93MRkuoJ9aoUEjnKI4YjWewEb3QWewEb3Q&n=%E0%B8%A3%E0%B8%B2%E0%B8%A2%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%AA%E0%B8%96%E0%B8%B2%E0%B8%99%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%93%E0%B9%8C%E0%B8%84%E0%B8%B8%E0%B8%93%E0%B8%A0%E0%B8%B2%E0%B8%9E%E0%B8%AA%E0%B8%B4%E0%B9%88%E0%B8%87%E0%B9%81%E0%B8%A7%E0%B8%94%E0%B8%A5%E0%B9%89%E0%B8%AD%E0%B8%A1+2568&t=GTMgq2qxqS9cMUug",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["39", "40", "44", "45", "46"],
+    title: "สรุปการติดตามคุณภาพน้ำในลุ่มน้ำชีตอนบน",
+    source: "สคพ. 10",
+    date: "ปีงบประมาณ 2568",
+    href: "https://epo10.pcd.go.th/attachment/iu/download.php?WP=qUIcnKtlpQMgZKqCGWOghJstqTgcWatmpQAgBUp5GQEgG2rDqYyc4Uux",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["81", "82", "83", "85", "92"],
+    title: "ข้อมูลการติดตามคุณภาพน้ำทะเลชายฝั่งอันดามัน",
+    source: "กรมทรัพยากรทางทะเลและชายฝั่ง",
+    href: "https://km.dmcr.go.th/c_1/s_184",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["41"],
+    title: "ตรวจคุณภาพน้ำบ่อคำชะโนดหลังมีข้อร้องเรียนเรื่องความสะอาด",
+    source: "Thai PBS",
+    date: "20 พ.ย. 2569",
+    href: "https://www.thaipbs.or.th/news/content/573014",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["84"],
+    title: "ติดตามคุณภาพน้ำแม่น้ำตาปีและแหล่งน้ำผิวดินในสุราษฎร์ธานี",
+    source: "สคพ. 14",
+    date: "20 พ.ย. 2569",
+    href: "https://epo14.pcd.go.th/th/news/detail/194303",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["93"],
+    title: "ติดตามคุณภาพน้ำแหล่งน้ำผิวดินในจังหวัดพัทลุง",
+    source: "สคพ. 14",
+    date: "12 พ.ย. 2569",
+    href: "https://epo14.pcd.go.th/th/news/detail/194135",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["23"],
+    title: "ตรวจคุณภาพน้ำชายฝั่งบริเวณปากแม่น้ำตราด ปากคลองใหญ่ และท่าเรือแหลมศอก",
+    source: "สคพ. 13",
+    date: "23 มิ.ย. 2569",
+    href: "https://epo13.pcd.go.th/th/news/detail/191399",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["47"],
+    title: "ตรวจคุณภาพน้ำคลองใกล้หนองหาร ต.เชียงเครือ จ.สกลนคร",
+    source: "สำนักงานทรัพยากรธรรมชาติและสิ่งแวดล้อมจังหวัดสกลนคร",
+    date: "7 พ.ค. 2569",
+    href: "https://sakonnakhon.mnre.go.th/th/news/detail/245257",
+    kind: "monitoring",
+  },
+  {
+    provinces: ["10", "11"],
+    title: "ข้อมูลคุณภาพน้ำแม่น้ำเจ้าพระยา จากสถานีตรวจวัดของการประปานครหลวง",
+    source: "การประปานครหลวง",
+    href: "https://data.go.th/th/dataset/chaophraya_water_quality1",
+    kind: "monitoring",
+  },
 ];
 
 export function getAreaNews(code: string) {
-  return news.filter(({ provinces }) => provinces.includes(code));
+  return news
+    .filter(({ provinces }) => provinces.includes(code))
+    .sort(
+      (a, b) =>
+        Number(a.kind === "monitoring") - Number(b.kind === "monitoring"),
+    );
 }
+
+export { news as areaNews };

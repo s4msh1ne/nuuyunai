@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  allowedDevOrigins: ["educational-marks-found-headlines.trycloudflare.com"],
 };
 
 export default nextConfig;

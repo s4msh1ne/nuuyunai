@@ -3,7 +3,6 @@
 import {
   IconChevronLeft,
   IconChevronRight,
-  IconFileDescription,
   IconNews,
 } from "@tabler/icons-react";
 import Image from "next/image";
@@ -28,6 +27,7 @@ import {
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -37,10 +37,12 @@ import {
   formatMeasurementPeriod,
   getLevel,
   levels,
+  type Measurement,
   measurementsByProvince,
   type ProvinceMeasurements,
 } from "@/lib/arsenic-measurements";
 import { getAreaNews } from "@/lib/arsenic-news";
+import { cn } from "@/lib/utils";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "./ui/field";
 import {
   Item,
@@ -53,17 +55,53 @@ import { WaterUseGuide } from "./water-use-guide";
 
 const pageSize = 10;
 
+function SamplingPoint({ entry }: { entry: Measurement }) {
+  const { site, river, station, district } = entry;
+  const name = site || river || station;
+  const details = [
+    (site || river) && station,
+    site && river !== site && river,
+    district && `อ.${district}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  return (
+    <>
+      <ItemTitle className="line-clamp-none">{name}</ItemTitle>
+      {details && <ItemDescription>{details}</ItemDescription>}
+    </>
+  );
+}
+
 function MeasurementHistory({ data }: { data: ProvinceMeasurements }) {
   const { entries } = data;
   const [station, setStation] = useState("");
   const [page, setPage] = useState(0);
-  const stations = [...new Set(entries.map((entry) => entry.station))].sort();
+  const stations = new Map<string, string>();
+  for (const { station, stationKey, district } of entries) {
+    if (!stations.has(stationKey)) {
+      const relocation = stationKey.endsWith(":before_move")
+        ? "ก่อนย้ายจุด"
+        : stationKey.endsWith(":after_move")
+          ? "หลังย้ายจุด"
+          : undefined;
+      stations.set(
+        stationKey,
+        [station, district && `อ.${district}`, relocation]
+          .filter(Boolean)
+          .join(" · "),
+      );
+    }
+  }
   const stationOptions = [
     { value: "", label: "ทุกสถานี" },
-    ...stations.map((code) => ({ value: code, label: code })),
+    ...Array.from(stations, ([value, label]) => ({ value, label })).sort(
+      (a, b) => a.label.localeCompare(b.label, "th", { numeric: true }),
+    ),
   ];
   const filtered = station
-    ? entries.filter((entry) => entry.station === station)
+    ? entries.filter((entry) => entry.stationKey === station)
     : entries;
   const from = page * pageSize;
   const pageEntries = filtered.slice(from, from + pageSize);
@@ -99,27 +137,29 @@ function MeasurementHistory({ data }: { data: ProvinceMeasurements }) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {stationOptions.map(({ value, label }) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
+                <SelectGroup>
+                  {stationOptions.map(({ value, label }) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               </SelectContent>
             </Select>
           </Field>
 
+          <p className="text-muted-foreground text-xs">
+            ND หมายถึงตรวจไม่พบ เครื่องหมาย &lt; หรือ ≤ ระบุขีดจำกัดที่รายงาน
+          </p>
+
           <ItemGroup>
             {pageEntries.map((entry) => (
-              <Item
-                key={`${entry.source}/${entry.river}/${entry.station}/${entry.year}/${entry.month}/${entry.round}`}
-                variant="outline"
-              >
-                <ItemContent>
-                  <ItemTitle>
-                    {entry.station} {entry.river}
-                  </ItemTitle>
+              <Item key={entry.id} variant="outline">
+                <ItemContent className="min-w-0">
+                  <SamplingPoint entry={entry} />
                   <ItemDescription className="tabular-nums">
-                    {formatMeasurementPeriod(entry)} รอบที่ {entry.round}
+                    {formatMeasurementPeriod(entry)}
+                    {entry.dateInconsistent && " (เดือนในเอกสารไม่ตรงกัน)"}
                   </ItemDescription>
                 </ItemContent>
                 <ItemContent>
@@ -134,6 +174,7 @@ function MeasurementHistory({ data }: { data: ProvinceMeasurements }) {
           {filtered.length > pageSize && (
             <div className="flex items-center justify-between gap-2">
               <Button
+                aria-label="ผลตรวจก่อนหน้า"
                 disabled={page === 0}
                 onClick={() => setPage(page - 1)}
                 size="icon"
@@ -145,6 +186,7 @@ function MeasurementHistory({ data }: { data: ProvinceMeasurements }) {
                 {from + 1}–{from + pageEntries.length} / {filtered.length}
               </p>
               <Button
+                aria-label="ผลตรวจหน้าถัดไป"
                 disabled={from + pageSize >= filtered.length}
                 onClick={() => setPage(page + 1)}
                 size="icon"
@@ -173,10 +215,20 @@ export function ProvinceWaterDetails({ code }: { code: string }) {
       <section className="grid gap-3">
         <Card>
           <CardHeader>
-            <CardDescription>ผลตรวจสารหนูในน้ำผิวดิน</CardDescription>
-            <p className="font-semibold text-3xl tabular-nums">
-              {peak ? formatMeasurement(peak) : "ไม่มีผลตรวจ"}
-            </p>
+            <CardDescription>
+              {peak ? "ค่าสารหนูสูงสุดที่เคยวัดได้ในน้ำผิวดิน" : "ผลตรวจสารหนูในน้ำผิวดิน"}
+            </CardDescription>
+            <CardTitle
+              className={
+                peak ? "font-semibold text-3xl tabular-nums" : "text-lg"
+              }
+            >
+              {peak
+                ? formatMeasurement(peak)
+                : data
+                  ? "มีผลตรวจแบบ ND หรือขีดจำกัดการรายงาน"
+                  : "ไม่มีผลตรวจในชุดข้อมูลนี้"}
+            </CardTitle>
             {level && (
               <CardAction>
                 <Badge
@@ -187,26 +239,27 @@ export function ProvinceWaterDetails({ code }: { code: string }) {
                   }
                   variant={level === "danger" ? "destructive" : "secondary"}
                 >
-                  {aboveStandard ? levels[level].label : "ค่าสารหนูไม่เกินเกณฑ์"}
+                  {levels[level].label}
                 </Badge>
               </CardAction>
             )}
           </CardHeader>
           {peak && (
             <CardContent>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Item variant="muted">
                   <ItemContent>
                     <ItemDescription>จุดเก็บตัวอย่าง</ItemDescription>
-                    <ItemTitle>
-                      {peak.river} แหล่งเก็บ {peak.station}
-                    </ItemTitle>
+                    <SamplingPoint entry={peak} />
                   </ItemContent>
                 </Item>
                 <Item variant="muted">
                   <ItemContent>
                     <ItemDescription>ช่วงเก็บตัวอย่าง</ItemDescription>
                     <ItemTitle>{formatMeasurementPeriod(peak)}</ItemTitle>
+                    {peak.dateInconsistent && (
+                      <ItemDescription>เดือนในเอกสารไม่ตรงกัน</ItemDescription>
+                    )}
                   </ItemContent>
                 </Item>
               </div>
@@ -220,10 +273,10 @@ export function ProvinceWaterDetails({ code }: { code: string }) {
 
       {news.length !== 0 && (
         <section className="grid gap-4">
-          <h1 className="font-medium text-base">ข่าวและประกาศในพื้นที่</h1>
+          <h2 className="font-medium text-base">ข่าวและรายงานในพื้นที่</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {(showAllNews ? news : news.slice(0, 2)).map(
-              ({ href, title, source, date, image }) => (
+              ({ href, title, source, date, image, kind }) => (
                 <Link
                   className="group"
                   href={href}
@@ -231,28 +284,33 @@ export function ProvinceWaterDetails({ code }: { code: string }) {
                   rel="noopener noreferrer"
                   target="_blank"
                 >
-                  <Card className="mx-auto w-full pt-0 transition-all group-hover:ring-primary">
-                    {image ? (
+                  <Card
+                    className={cn(
+                      "h-full transition-all group-hover:ring-primary",
+                      image && "pt-0",
+                    )}
+                  >
+                    {image && (
                       <Image
-                        alt={title}
+                        alt=""
                         className="relative z-20 aspect-video w-full object-cover"
                         height={405}
                         sizes="(min-width: 640px) 270px, calc(100vw - 4rem)"
                         src={image}
                         width={720}
                       />
-                    ) : (
-                      <div className="grid aspect-video w-full place-items-center bg-muted text-muted-foreground">
-                        <IconFileDescription className="size-8" />
-                      </div>
                     )}
                     <CardHeader>
                       <Badge className="mb-2" variant="secondary">
                         <IconNews data-icon="inline-start" />
-                        {source}
+                        {kind === "monitoring" ? "คุณภาพน้ำทั่วไป" : source}
                       </Badge>
-                      <CardTitle className="line-clamp-2">{title}</CardTitle>
-                      <CardDescription>{date}</CardDescription>
+                      <CardTitle>{title}</CardTitle>
+                      <CardDescription>
+                        {[kind === "monitoring" ? source : undefined, date]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </CardDescription>
                     </CardHeader>
                   </Card>
                 </Link>
@@ -270,6 +328,19 @@ export function ProvinceWaterDetails({ code }: { code: string }) {
             </Button>
           )}
         </section>
+      )}
+      {!peak && (
+        <p className="text-muted-foreground text-sm">
+          ตรวจสอบสถานีและรายงานคุณภาพน้ำเพิ่มเติมได้ที่{" "}
+          <Link
+            className="font-medium underline underline-offset-4"
+            href="https://iwis.pcd.go.th/dashboard"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            ระบบข้อมูลคุณภาพน้ำของกรมควบคุมมลพิษ
+          </Link>
+        </p>
       )}
     </div>
   );

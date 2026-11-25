@@ -6,7 +6,6 @@ import {
   IconPlus,
   IconRestore,
   IconSparkles2Filled,
-  IconSparklesFilled,
 } from "@tabler/icons-react";
 import {
   type CSSProperties,
@@ -20,10 +19,11 @@ import {
   useRef,
   useState,
 } from "react";
+import { ArsenicAlerts, FollowProvinceButton } from "@/components/arsenic-alerts";
 import { LocateProvinceButton } from "@/components/locate-province-button";
+import { NuuChat } from "@/components/nuu-chat";
 import { useProvinceMapNavigation } from "@/components/province-map-navigation";
 import { ProvinceWaterDetails } from "@/components/province-water-details";
-import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import {
   Card,
@@ -799,63 +799,43 @@ export default function Home() {
             variant="outline"
           />
         </div>
-        <div className="flex flex-col gap-2 p-3 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end xl:contents">
-          <Item
-            className="bg-card xl:absolute xl:bottom-2 xl:left-3 xl:w-56"
-            variant="outline"
-          >
-            <ItemContent>
-              <ItemTitle>สารหนูในน้ำผิวดิน</ItemTitle>
-              <ItemDescription>
-                ค่าสูงสุดที่วัดได้ในชุด CSV ของแต่ละจังหวัด (mg/L)
-              </ItemDescription>
-            </ItemContent>
-            <ItemContent>
-              <ul className="grid gap-1">
-                {legend.map((level) => (
-                  <li
-                    className={cn(legendRow, mapLevelColors[level])}
-                    key={level}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={cn(legendSwatch, legendGradient)}
-                    />
-                    <span>
-                      {levels[level].label}{" "}
-                      <span className={legendNote}>{levels[level].range}</span>
-                    </span>
-                  </li>
-                ))}
-                <li className={legendRow}>
+        <div className="absolute top-3 right-3 flex items-center gap-2 sm:top-6 sm:right-6">
+          <ArsenicAlerts />
+          <NuuChat />
+        </div>
+        <Item
+          className="mx-3 mb-3 w-fit bg-card xl:absolute xl:bottom-3 xl:left-3 xl:m-0"
+          variant="outline"
+        >
+          <ItemContent>
+            <ItemTitle>สารหนูในน้ำผิวดิน</ItemTitle>
+            <ItemDescription>ค่าสูงสุดที่เคยวัดได้ในชุดนี้ (mg/L)</ItemDescription>
+            <ul className="grid gap-1">
+              {legend.map((level) => (
+                <li
+                  className={cn(legendRow, mapLevelColors[level])}
+                  key={level}
+                >
                   <span
                     aria-hidden="true"
-                    className={cn(legendSwatch, unclassifiedColor)}
+                    className={cn(legendSwatch, legendGradient)}
                   />
-                  <span>ไม่มีค่าที่วัดเป็นตัวเลขในชุดนี้</span>
+                  <span>
+                    {levels[level].label}{" "}
+                    <span className={legendNote}>{levels[level].range}</span>
+                  </span>
                 </li>
-              </ul>
-            </ItemContent>
-            <ItemContent className="w-full">
-              <ItemDescription className="text-[11px]">
-                แนวแม่น้ำจาก{" "}
-                <a className="underline" href={thailandRivers.sources.marine}>
-                  กรมเจ้าท่า
-                </a>{" "}
-                และ{" "}
-                <a className="underline" href={thailandRivers.sources.osm}>
-                  © OpenStreetMap
-                </a>
-              </ItemDescription>
-            </ItemContent>
-          </Item>
-
-          <div className="self-end xl:absolute xl:right-6 xl:bottom-2">
-            <Button size="lg">
-              <IconSparklesFilled /> คุยกับหนู AI
-            </Button>
-          </div>
-        </div>
+              ))}
+              <li className={legendRow}>
+                <span
+                  aria-hidden="true"
+                  className={cn(legendSwatch, unclassifiedColor)}
+                />
+                <span>ไม่มีค่าที่วัดเป็นตัวเลข</span>
+              </li>
+            </ul>
+          </ItemContent>
+        </Item>
       </div>
 
       <Dialog
@@ -874,6 +854,11 @@ export default function Home() {
                 ? "ข้อมูลคุณภาพน้ำและคำแนะนำในพื้นที่"
                 : "สำหรับกรณีสงสัยว่ามีสารหนูในแหล่งน้ำ"}
             </DialogDescription>
+            {dialog.province && (
+              <div className="pt-2">
+                <FollowProvinceButton code={dialog.province.code} />
+              </div>
+            )}
           </DialogHeader>
           <div className="no-scrollbar scroll-fade -mx-4 max-h-[50vh] overflow-y-auto px-4 py-1">
             {dialog.province ? (

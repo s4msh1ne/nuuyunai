@@ -1,19 +1,11 @@
 import type { Metadata } from "next";
 import { Figtree, Geist_Mono, IBM_Plex_Sans_Thai } from "next/font/google";
 import "./globals.css";
-import { IconInnerShadowTop } from "@tabler/icons-react";
-import Link from "next/link";
 import AppSidebar from "@/components/app-sidebar";
+import { ArsenicAlertsProvider } from "@/components/arsenic-alerts";
 import { ProvinceMapNavigationProvider } from "@/components/province-map-navigation";
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
   SidebarInset,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
   SidebarProvider,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
@@ -50,8 +42,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }
         >
           <ProvinceMapNavigationProvider>
-            <AppSidebar />
-            <SidebarInset>{children}</SidebarInset>
+            <ArsenicAlertsProvider>
+              <AppSidebar />
+              <SidebarInset>{children}</SidebarInset>
+            </ArsenicAlertsProvider>
           </ProvinceMapNavigationProvider>
         </SidebarProvider>
       </body>
