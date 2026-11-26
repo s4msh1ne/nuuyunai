@@ -87,3 +87,18 @@ export function formatMeasurement({ value, limit, qualifier }: Measurement) {
   if (limit !== null) return `${qualifier} ${limit} mg/L`;
   return "ตรวจไม่พบ (ND)";
 }
+
+export function getStationLabel({
+  station,
+  stationKey,
+  district,
+}: Measurement): string {
+  const relocation = stationKey.endsWith(":before_move")
+    ? "ก่อนย้ายจุด"
+    : stationKey.endsWith(":after_move")
+      ? "หลังย้ายจุด"
+      : undefined;
+  return [station, district && `อ.${district}`, relocation]
+    .filter(Boolean)
+    .join(" · ");
+}

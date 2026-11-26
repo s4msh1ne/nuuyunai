@@ -36,13 +36,17 @@ import {
   formatMeasurement,
   formatMeasurementPeriod,
   getLevel,
+  getStationLabel,
   levels,
   type Measurement,
   measurementsByProvince,
   type ProvinceMeasurements,
 } from "@/lib/arsenic-measurements";
 import { getAreaNews } from "@/lib/arsenic-news";
+import type { RiverStation, SoilRiceStation } from "@/lib/map-data";
 import { cn } from "@/lib/utils";
+import { ProvinceLayerSections } from "./map-layer-details";
+import { ProvinceStatistics } from "./province-statistics";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "./ui/field";
 import {
   Item,
@@ -74,24 +78,20 @@ function SamplingPoint({ entry }: { entry: Measurement }) {
   );
 }
 
-function MeasurementHistory({ data }: { data: ProvinceMeasurements }) {
+function MeasurementHistory({
+  data,
+  initialStation,
+}: {
+  data: ProvinceMeasurements;
+  initialStation?: string;
+}) {
   const { entries } = data;
-  const [station, setStation] = useState("");
+  const [station, setStation] = useState(initialStation ?? "");
   const [page, setPage] = useState(0);
   const stations = new Map<string, string>();
-  for (const { station, stationKey, district } of entries) {
-    if (!stations.has(stationKey)) {
-      const relocation = stationKey.endsWith(":before_move")
-        ? "ก่อนย้ายจุด"
-        : stationKey.endsWith(":after_move")
-          ? "หลังย้ายจุด"
-          : undefined;
-      stations.set(
-        stationKey,
-        [station, district && `อ.${district}`, relocation]
-          .filter(Boolean)
-          .join(" · "),
-      );
+  for (const entry of entries) {
+    if (!stations.has(entry.stationKey)) {
+      stations.set(entry.stationKey, getStationLabel(entry));
     }
   }
   const stationOptions = [
@@ -107,7 +107,7 @@ function MeasurementHistory({ data }: { data: ProvinceMeasurements }) {
   const pageEntries = filtered.slice(from, from + pageSize);
 
   return (
-    <Accordion>
+    <Accordion defaultValue={initialStation ? ["history"] : []}>
       <AccordionItem value="history">
         <AccordionTrigger className="hover:no-underline">
           ดูผลตรวจแบบละเอียด ({entries.length})
@@ -202,7 +202,17 @@ function MeasurementHistory({ data }: { data: ProvinceMeasurements }) {
   );
 }
 
-export function ProvinceWaterDetails({ code }: { code: string }) {
+export function ProvinceWaterDetails({
+  code,
+  station,
+  onOpenRiverStation,
+  onOpenSoilStation,
+}: {
+  code: string;
+  station?: string;
+  onOpenRiverStation: (station: RiverStation) => void;
+  onOpenSoilStation: (station: SoilRiceStation) => void;
+}) {
   const data = measurementsByProvince.get(code);
   const peak = data?.peak;
   const level = peak && getLevel(peak.value);
@@ -268,8 +278,20 @@ export function ProvinceWaterDetails({ code }: { code: string }) {
         </Card>
       </section>
 
+      {data && <ProvinceStatistics data={data} />}
       {aboveStandard && <WaterUseGuide value={peak?.value} />}
-      {data && <MeasurementHistory data={data} key={code} />}
+      {data && (
+        <MeasurementHistory
+          data={data}
+          initialStation={station}
+          key={`${code}-${station ?? ""}`}
+        />
+      )}
+      <ProvinceLayerSections
+        code={code}
+        onOpenRiverStation={onOpenRiverStation}
+        onOpenSoilStation={onOpenSoilStation}
+      />
 
       {news.length !== 0 && (
         <section className="grid gap-4">

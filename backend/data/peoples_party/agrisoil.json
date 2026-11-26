@@ -1,0 +1,2178 @@
+[
+  {
+    "cat": "agrisoil",
+    "name": "Sai-01 · แม่น้ำสาย",
+    "station": "Sai-01",
+    "river": "แม่น้ำสาย",
+    "crop": "แกลบ",
+    "x": 325.7,
+    "y": 217.9,
+    "color": "#ff8c3a",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "36.023",
+        "num": 36.023,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "27.02",
+        "num": 27.02,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.146",
+        "num": 0.146,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "nd",
+        "num": null,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": true,
+        "nd": true
+      }
+    ],
+    "soilEx": true,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-02 · แม่น้ำสาย",
+    "station": "Sai-02",
+    "river": "แม่น้ำสาย",
+    "crop": "แกลบ",
+    "x": 325.7,
+    "y": 219.7,
+    "color": "#ff8c3a",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "40.444",
+        "num": 40.444,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "33.417",
+        "num": 33.417,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.222",
+        "num": 0.222,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.055",
+        "num": 0.055,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": true,
+    "riceEx": true,
+    "rAsEx": true,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-03 · แม่น้ำสาย",
+    "station": "Sai-03",
+    "river": "แม่น้ำสาย",
+    "crop": "แกลบ",
+    "x": 326.3,
+    "y": 220.3,
+    "color": "#ff8c3a",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "29.434",
+        "num": 29.434,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "26.345",
+        "num": 26.345,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.198",
+        "num": 0.198,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.03",
+        "num": 0.03,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": true,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-04 · แม่น้ำสาย",
+    "station": "Sai-04",
+    "river": "แม่น้ำสาย",
+    "crop": "แกลบ",
+    "x": 327.3,
+    "y": 219.8,
+    "color": "#ff8c3a",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "38.937",
+        "num": 38.937,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "31.739",
+        "num": 31.739,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.064",
+        "num": 0.064,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "nd",
+        "num": null,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": true,
+        "nd": true
+      }
+    ],
+    "soilEx": true,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-05 · แม่น้ำสาย",
+    "station": "Sai-05",
+    "river": "แม่น้ำสาย",
+    "crop": "เมล็ดข้าว",
+    "x": 327.4,
+    "y": 220.9,
+    "color": "#ff8c3a",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "37.39",
+        "num": 37.39,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "31.3",
+        "num": 31.3,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.144",
+        "num": 0.144,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.01",
+        "num": 0.01,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": true,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-06 · แม่น้ำสาย",
+    "station": "Sai-06",
+    "river": "แม่น้ำสาย",
+    "crop": "แกลบ",
+    "x": 328.9,
+    "y": 223.6,
+    "color": "#ffd23f",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "0.918",
+        "num": 0.918,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "2.137",
+        "num": 2.137,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "3.534",
+        "num": 3.534,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "1.74",
+        "num": 1.74,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": true,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": true,
+    "rAsEx": true,
+    "rPbEx": true
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-07 · แม่น้ำสาย",
+    "station": "Sai-07",
+    "river": "แม่น้ำสาย",
+    "crop": "เมล็ดข้าว",
+    "x": 329.2,
+    "y": 221.5,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "0.793",
+        "num": 0.793,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "1.912",
+        "num": 1.912,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.175",
+        "num": 0.175,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "nd",
+        "num": null,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": true,
+        "nd": true
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-08 · แม่น้ำสาย",
+    "station": "Sai-08",
+    "river": "แม่น้ำสาย",
+    "crop": "เมล็ดข้าว",
+    "x": 329.4,
+    "y": 220.5,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "3.354",
+        "num": 3.354,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "2.53",
+        "num": 2.53,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.115",
+        "num": 0.115,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.01",
+        "num": 0.01,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-09 · แม่น้ำสาย",
+    "station": "Sai-09",
+    "river": "แม่น้ำสาย",
+    "crop": "เมล็ดข้าว",
+    "x": 331.6,
+    "y": 223.0,
+    "color": "#ff8c3a",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "27.65",
+        "num": 27.65,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "26.87",
+        "num": 26.87,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.165",
+        "num": 0.165,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "nd",
+        "num": null,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": true,
+        "nd": true
+      }
+    ],
+    "soilEx": true,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-10 · แม่น้ำสาย",
+    "station": "Sai-10",
+    "river": "แม่น้ำสาย",
+    "crop": "เมล็ดข้าว",
+    "x": 330.0,
+    "y": 223.2,
+    "color": "#ff8c3a",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "30.973",
+        "num": 30.973,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "25.07",
+        "num": 25.07,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.16",
+        "num": 0.16,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.015",
+        "num": 0.015,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": true,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-11 · แม่น้ำสาย",
+    "station": "Sai-11",
+    "river": "แม่น้ำสาย",
+    "crop": "เมล็ดข้าว",
+    "x": 325.6,
+    "y": 222.6,
+    "color": "#ffd23f",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "13.36",
+        "num": 13.36,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "26.075",
+        "num": 26.075,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.23",
+        "num": 0.23,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.015",
+        "num": 0.015,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": true,
+    "rAsEx": true,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-12 · แม่น้ำสาย",
+    "station": "Sai-12",
+    "river": "แม่น้ำสาย",
+    "crop": "เมล็ดข้าว",
+    "x": 325.2,
+    "y": 220.7,
+    "color": "#ffd23f",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "21.42",
+        "num": 21.42,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "24.25",
+        "num": 24.25,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.228",
+        "num": 0.228,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.035",
+        "num": 0.035,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": true,
+    "rAsEx": true,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-13 · แม่น้ำสาย",
+    "station": "Sai-13",
+    "river": "แม่น้ำสาย",
+    "crop": "เมล็ดข้าว",
+    "x": 328.3,
+    "y": 215.5,
+    "color": "#ff8c3a",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "33.918",
+        "num": 33.918,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "28.662",
+        "num": 28.662,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.183",
+        "num": 0.183,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "nd",
+        "num": null,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": true,
+        "nd": true
+      }
+    ],
+    "soilEx": true,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-14 · แม่น้ำสาย",
+    "station": "Sai-14",
+    "river": "แม่น้ำสาย",
+    "crop": "เมล็ดข้าว",
+    "x": 328.6,
+    "y": 216.8,
+    "color": "#ff8c3a",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "36.433",
+        "num": 36.433,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "34.744",
+        "num": 34.744,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.174",
+        "num": 0.174,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "nd",
+        "num": null,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": true,
+        "nd": true
+      }
+    ],
+    "soilEx": true,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-15 · แม่น้ำสาย",
+    "station": "Sai-15",
+    "river": "แม่น้ำสาย",
+    "crop": "เมล็ดข้าว",
+    "x": 329.2,
+    "y": 217.5,
+    "color": "#ffd23f",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "21.491",
+        "num": 21.491,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "26.93",
+        "num": 26.93,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.206",
+        "num": 0.206,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.045",
+        "num": 0.045,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": true,
+    "rAsEx": true,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-16 · แม่น้ำสาย",
+    "station": "Sai-16",
+    "river": "แม่น้ำสาย",
+    "crop": "แกลบ",
+    "x": 329.6,
+    "y": 218.0,
+    "color": "#ffd23f",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "22.282",
+        "num": 22.282,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "22.602",
+        "num": 22.602,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.282",
+        "num": 0.282,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "nd",
+        "num": null,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": true,
+        "nd": true
+      }
+    ],
+    "soilEx": false,
+    "riceEx": true,
+    "rAsEx": true,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-17 · แม่น้ำสาย",
+    "station": "Sai-17",
+    "river": "แม่น้ำสาย",
+    "crop": "เมล็ดข้าว",
+    "x": 330.2,
+    "y": 218.7,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "22.915",
+        "num": 22.915,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "26.71",
+        "num": 26.71,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.179",
+        "num": 0.179,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "nd",
+        "num": null,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": true,
+        "nd": true
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-18 · แม่น้ำสาย",
+    "station": "Sai-18",
+    "river": "แม่น้ำสาย",
+    "crop": "แกลบ",
+    "x": 328.0,
+    "y": 224.4,
+    "color": "#ff8c3a",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "37.445",
+        "num": 37.445,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "31.555",
+        "num": 31.555,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.229",
+        "num": 0.229,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "nd",
+        "num": null,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": true,
+        "nd": true
+      }
+    ],
+    "soilEx": true,
+    "riceEx": true,
+    "rAsEx": true,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-19 · แม่น้ำสาย",
+    "station": "Sai-19",
+    "river": "แม่น้ำสาย",
+    "crop": "เมล็ดข้าว",
+    "x": 329.2,
+    "y": 222.3,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "10.149",
+        "num": 10.149,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "20.97",
+        "num": 20.97,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.195",
+        "num": 0.195,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.045",
+        "num": 0.045,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Sai-20 · แม่น้ำสาย",
+    "station": "Sai-20",
+    "river": "แม่น้ำสาย",
+    "crop": "แกลบ",
+    "x": 327.7,
+    "y": 223.5,
+    "color": "#ff8c3a",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "41.83",
+        "num": 41.83,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "34.113",
+        "num": 34.113,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.309",
+        "num": 0.309,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.055",
+        "num": 0.055,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": true,
+    "riceEx": true,
+    "rAsEx": true,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-01 · แม่น้ำกก",
+    "station": "Kok-01",
+    "river": "แม่น้ำกก",
+    "crop": "แกลบ",
+    "x": 324.0,
+    "y": 267.6,
+    "color": "#ffd23f",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "7.03",
+        "num": 7.03,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "22.565",
+        "num": 22.565,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "2.092",
+        "num": 2.092,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.14",
+        "num": 0.14,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": true,
+    "rAsEx": true,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-02 · แม่น้ำกก",
+    "station": "Kok-02",
+    "river": "แม่น้ำกก",
+    "crop": "เมล็ดข้าว",
+    "x": 324.9,
+    "y": 266.7,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "6.433",
+        "num": 6.433,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "22.555",
+        "num": 22.555,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.113",
+        "num": 0.113,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.015",
+        "num": 0.015,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-03 · แม่น้ำกก",
+    "station": "Kok-03",
+    "river": "แม่น้ำกก",
+    "crop": "เมล็ดข้าว",
+    "x": 332.8,
+    "y": 264.5,
+    "color": "#ffd23f",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "22.171",
+        "num": 22.171,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "25.54",
+        "num": 25.54,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.276",
+        "num": 0.276,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "nd",
+        "num": null,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": true,
+        "nd": true
+      }
+    ],
+    "soilEx": false,
+    "riceEx": true,
+    "rAsEx": true,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-04 · แม่น้ำกก",
+    "station": "Kok-04",
+    "river": "แม่น้ำกก",
+    "crop": "แกลบ",
+    "x": 327.2,
+    "y": 262.6,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "10.48",
+        "num": 10.48,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "26.805",
+        "num": 26.805,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.107",
+        "num": 0.107,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.03",
+        "num": 0.03,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-05 · แม่น้ำกก",
+    "station": "Kok-05",
+    "river": "แม่น้ำกก",
+    "crop": "เมล็ดข้าว",
+    "x": 328.2,
+    "y": 261.5,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "7.667",
+        "num": 7.667,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "35.923",
+        "num": 35.923,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.131",
+        "num": 0.131,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "nd",
+        "num": null,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": true,
+        "nd": true
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-06 · แม่น้ำกก",
+    "station": "Kok-06",
+    "river": "แม่น้ำกก",
+    "crop": "เมล็ดข้าว",
+    "x": 325.4,
+    "y": 270.9,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "20.005",
+        "num": 20.005,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "25.64",
+        "num": 25.64,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.128",
+        "num": 0.128,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "nd",
+        "num": null,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": true,
+        "nd": true
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-07 · แม่น้ำกก",
+    "station": "Kok-07",
+    "river": "แม่น้ำกก",
+    "crop": "แกลบ",
+    "x": 327.5,
+    "y": 272.9,
+    "color": "#ffd23f",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "18.571",
+        "num": 18.571,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "24.58",
+        "num": 24.58,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.247",
+        "num": 0.247,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.02",
+        "num": 0.02,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": true,
+    "rAsEx": true,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-08 · แม่น้ำกก",
+    "station": "Kok-08",
+    "river": "แม่น้ำกก",
+    "crop": "เมล็ดข้าว",
+    "x": 328.1,
+    "y": 272.9,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "13.1",
+        "num": 13.1,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "20.825",
+        "num": 20.825,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.106",
+        "num": 0.106,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "nd",
+        "num": null,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": true,
+        "nd": true
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-09 · แม่น้ำกก",
+    "station": "Kok-09",
+    "river": "แม่น้ำกก",
+    "crop": "แกลบ",
+    "x": 328.3,
+    "y": 273.2,
+    "color": "#ffd23f",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "12.957",
+        "num": 12.957,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "23.541",
+        "num": 23.541,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.322",
+        "num": 0.322,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": true,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.08",
+        "num": 0.08,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": true,
+    "rAsEx": true,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-10 · แม่น้ำกก",
+    "station": "Kok-10",
+    "river": "แม่น้ำกก",
+    "crop": "เมล็ดข้าว",
+    "x": 330.0,
+    "y": 274.2,
+    "color": "#ffd23f",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "11.152",
+        "num": 11.152,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "21.043",
+        "num": 21.043,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.127",
+        "num": 0.127,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.26",
+        "num": 0.26,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": true,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": true,
+    "rAsEx": false,
+    "rPbEx": true
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-11 · แม่น้ำกก",
+    "station": "Kok-11",
+    "river": "แม่น้ำกก",
+    "crop": "เมล็ดข้าว",
+    "x": 330.6,
+    "y": 274.6,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "11.535",
+        "num": 11.535,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "17.61",
+        "num": 17.61,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.147",
+        "num": 0.147,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.01",
+        "num": 0.01,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-12 · แม่น้ำกก",
+    "station": "Kok-12",
+    "river": "แม่น้ำกก",
+    "crop": "เมล็ดข้าว",
+    "x": 331.0,
+    "y": 274.5,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "8.862",
+        "num": 8.862,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "16.237",
+        "num": 16.237,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.147",
+        "num": 0.147,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.005",
+        "num": 0.005,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-13 · แม่น้ำกก",
+    "station": "Kok-13",
+    "river": "แม่น้ำกก",
+    "crop": "เมล็ดข้าว",
+    "x": 331.4,
+    "y": 273.1,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "9.909",
+        "num": 9.909,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "18.256",
+        "num": 18.256,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.154",
+        "num": 0.154,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.025",
+        "num": 0.025,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-14 · แม่น้ำกก",
+    "station": "Kok-14",
+    "river": "แม่น้ำกก",
+    "crop": "เมล็ดข้าว",
+    "x": 331.6,
+    "y": 273.1,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "10.976",
+        "num": 10.976,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "19.312",
+        "num": 19.312,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.108",
+        "num": 0.108,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.005",
+        "num": 0.005,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-15 · แม่น้ำกก",
+    "station": "Kok-15",
+    "river": "แม่น้ำกก",
+    "crop": "เมล็ดข้าว",
+    "x": 332.9,
+    "y": 270.6,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "17.786",
+        "num": 17.786,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "19.136",
+        "num": 19.136,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.161",
+        "num": 0.161,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "nd",
+        "num": null,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": true,
+        "nd": true
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-16 · แม่น้ำกก",
+    "station": "Kok-16",
+    "river": "แม่น้ำกก",
+    "crop": "เมล็ดข้าว",
+    "x": 333.3,
+    "y": 270.1,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "9.821",
+        "num": 9.821,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "18.24",
+        "num": 18.24,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.116",
+        "num": 0.116,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.07",
+        "num": 0.07,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-17 · แม่น้ำกก",
+    "station": "Kok-17",
+    "river": "แม่น้ำกก",
+    "crop": "เมล็ดข้าว",
+    "x": 333.2,
+    "y": 269.2,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "1.832",
+        "num": 1.832,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "1.978",
+        "num": 1.978,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.183",
+        "num": 0.183,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.01",
+        "num": 0.01,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-18 · แม่น้ำกก",
+    "station": "Kok-18",
+    "river": "แม่น้ำกก",
+    "crop": "เมล็ดข้าว",
+    "x": 328.5,
+    "y": 261.0,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "5.891",
+        "num": 5.891,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "35.223",
+        "num": 35.223,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.191",
+        "num": 0.191,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "nd",
+        "num": null,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": true,
+        "nd": true
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-19 · แม่น้ำกก",
+    "station": "Kok-19",
+    "river": "แม่น้ำกก",
+    "crop": "เมล็ดข้าว",
+    "x": 328.9,
+    "y": 260.8,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "8.9",
+        "num": 8.9,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "31.138",
+        "num": 31.138,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.132",
+        "num": 0.132,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "0.03",
+        "num": 0.03,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  },
+  {
+    "cat": "agrisoil",
+    "name": "Kok-20 · แม่น้ำกก",
+    "station": "Kok-20",
+    "river": "แม่น้ำกก",
+    "crop": "เมล็ดข้าว",
+    "x": 329.4,
+    "y": 266.8,
+    "color": "#57cf8b",
+    "soil": [
+      {
+        "name": "สารหนู",
+        "value": "12.594",
+        "num": 12.594,
+        "unit": "mg/kg",
+        "std": 25.0,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "17.318",
+        "num": 17.318,
+        "unit": "mg/kg",
+        "std": 400.0,
+        "exceed": false,
+        "bdl": false
+      }
+    ],
+    "rice": [
+      {
+        "name": "สารหนู",
+        "value": "0.143",
+        "num": 0.143,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": false
+      },
+      {
+        "name": "ตะกั่ว",
+        "value": "nd",
+        "num": null,
+        "unit": "mg/kg",
+        "std": 0.2,
+        "exceed": false,
+        "bdl": true,
+        "nd": true
+      }
+    ],
+    "soilEx": false,
+    "riceEx": false,
+    "rAsEx": false,
+    "rPbEx": false
+  }
+]

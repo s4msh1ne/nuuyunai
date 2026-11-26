@@ -37,6 +37,7 @@ yarn-error.log*
 # arsenic backend
 /backend/.venv/
 /backend/__pycache__/
+/backend/data/.cache/
 
 # vercel
 .vercel

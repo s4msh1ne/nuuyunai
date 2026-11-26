@@ -1,0 +1,3346 @@
+[
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "กวางตุ้งฮ่องเต้",
+    "date": "13 พ.ย.68",
+    "val": {
+      "As": "ND",
+      "Cd": "1.352",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "กวางตุ้ง",
+    "date": "13 พ.ย.68",
+    "val": {
+      "As": "ND",
+      "Cd": "0.18500000000000003",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "ผักบุ้ง",
+    "date": "13 พ.ย.68",
+    "val": {
+      "As": "ND",
+      "Cd": "0.161",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "ผักกาดเขียวปลี",
+    "date": "13 พ.ย.68",
+    "val": {
+      "As": "1.775",
+      "Cd": "0.537",
+      "Pb": "0.913",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": true,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": true,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "กวางตุ้ง",
+    "date": "13 พ.ย.68",
+    "val": {
+      "As": "ND",
+      "Cd": "0.26",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "อ้อย",
+    "date": "13 พ.ย.68",
+    "val": {
+      "As": "ND",
+      "Cd": "0.026",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.5,
+      "Pb": 0.5,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.0,
+      "Pb": 1.0,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "ตะไคร้",
+    "date": "13 พ.ย.68",
+    "val": {
+      "As": "ND",
+      "Cd": "0.7420000000000001",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "มะเขือเปราะ",
+    "date": "13 พ.ย.68",
+    "val": {
+      "As": "ND",
+      "Cd": "0.114",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "กะเพรา",
+    "date": "13 พ.ย.68",
+    "val": {
+      "As": "ND",
+      "Cd": "0.045",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "ส้มโอ",
+    "date": "13 พ.ย.68",
+    "val": {
+      "As": "ND",
+      "Cd": "0.051",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.02,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.0,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เวียงชัย",
+    "samp": "กระท่อม",
+    "date": "1 ธ.ค.68",
+    "val": {
+      "As": "ND",
+      "Cd": "ND",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 5.0,
+      "Cd": 0.30000000000000004,
+      "Pb": 10.0,
+      "Hg": 0.5
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.0,
+      "Pb": 0.0,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เวียงชัย",
+    "samp": "พริกขี้หนูผลใหญ่",
+    "date": "1 ธ.ค.68",
+    "val": {
+      "As": "ND",
+      "Cd": "ND",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เวียงชัย",
+    "samp": "มะระ",
+    "date": "1 ธ.ค.68",
+    "val": {
+      "As": "ND",
+      "Cd": "ND",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เวียงชัย",
+    "samp": "ฟักทอง",
+    "date": "1 ธ.ค.68",
+    "val": {
+      "As": "ND",
+      "Cd": "ND",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เวียงชัย",
+    "samp": "พริกขี้หนูผลใหญ่",
+    "date": "1 ธ.ค.68",
+    "val": {
+      "As": "ND",
+      "Cd": "ND",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เชียงแสน",
+    "samp": "ผักกาดฮ่องเต้",
+    "date": "2 ธ.ค.68",
+    "val": {
+      "As": "ND",
+      "Cd": "ND",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เชียงแสน",
+    "samp": "กรีนคอส",
+    "date": "2 ธ.ค.68",
+    "val": {
+      "As": "ND",
+      "Cd": "ND",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เชียงแสน",
+    "samp": "มะเขือเปราะ",
+    "date": "2 ธ.ค.68",
+    "val": {
+      "As": "ND",
+      "Cd": "ND",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เชียงแสน",
+    "samp": "ฟักทอง",
+    "date": "2 ธ.ค.68",
+    "val": {
+      "As": "ND",
+      "Cd": "ND",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.02,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เชียงแสน",
+    "samp": "มะเขือม่วง",
+    "date": "19 ธ.ค.68",
+    "val": {
+      "As": "0.7360000000000001",
+      "Cd": "0.14700000000000002",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "มะเขือม่วง",
+    "date": "19 ธ.ค.68",
+    "val": {
+      "As": "1.138",
+      "Cd": "0.093",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "มะเขือม่วง",
+    "date": "19 ธ.ค.68",
+    "val": {
+      "As": "0.6090000000000001",
+      "Cd": "0.1",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ดอกหอม",
+    "date": "18 ธ.ค.68",
+    "val": {
+      "As": "1.222",
+      "Cd": "0.455",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "กะหล่ำดอก",
+    "date": "18 ธ.ค.68",
+    "val": {
+      "As": "2.119",
+      "Cd": "0.14",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "พริกขี้หนูผลใหญ่",
+    "date": "18 ธ.ค.68",
+    "val": {
+      "As": "0.7360000000000001",
+      "Cd": "0.231",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ข้าวโพดหวาน",
+    "date": "18 ธ.ค.68",
+    "val": {
+      "As": "0.7480000000000001",
+      "Cd": "0.06",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "แตงร้าน",
+    "date": "18 ธ.ค.68",
+    "val": {
+      "As": "1.164",
+      "Cd": "0.161",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ฟักทองญี่ปุ่น",
+    "date": "18 ธ.ค.68",
+    "val": {
+      "As": "0.785",
+      "Cd": "0.036",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "พริกขี้หนูผลใหญ่",
+    "date": "18 ธ.ค.68",
+    "val": {
+      "As": "0.773",
+      "Cd": "0.255",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "กะหล่ำปลี",
+    "date": "18 ธ.ค.68",
+    "val": {
+      "As": "0.159",
+      "Cd": "0.23",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "มะละกอ",
+    "date": "18 ธ.ค.68",
+    "val": {
+      "As": "1.143",
+      "Cd": "0.016",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "เสาวรส",
+    "date": "18 ธ.ค.68",
+    "val": {
+      "As": "0.454",
+      "Cd": "0.132",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "กะหล่ำปลี",
+    "date": "18 ธ.ค.68",
+    "val": {
+      "As": "0.54",
+      "Cd": "0.087",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.1,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ถั่วแขก",
+    "date": "6 ม.ค.69",
+    "val": {
+      "As": "0.229",
+      "Cd": "0.047",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.1,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เชียงแสน",
+    "samp": "ถั่วแขก",
+    "date": "7 ม.ค.69",
+    "val": {
+      "As": "0.28700000000000003",
+      "Cd": "0.016",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.1,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เชียงแสน",
+    "samp": "ถั่วแขก",
+    "date": "7 ม.ค.69",
+    "val": {
+      "As": "0.36100000000000004",
+      "Cd": "0.007",
+      "Pb": "0.099",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.1,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เชียงแสน",
+    "samp": "ถั่วแขก",
+    "date": "7 ม.ค.69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.054",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.1,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เชียงแสน",
+    "samp": "ถั่วแขก",
+    "date": "7 ม.ค.69",
+    "val": {
+      "As": "0.8510000000000001",
+      "Cd": "0.041999999999999996",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.1,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ถั่วแขก",
+    "date": "6 ม.ค.69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.059",
+      "Pb": "0.023",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.1,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ถั่วแขก",
+    "date": "6 ม.ค.69",
+    "val": {
+      "As": "0.43900000000000006",
+      "Cd": "0.046",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.1,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "เบบี้คอส",
+    "date": "12 ม.ค.69",
+    "val": {
+      "As": "0.7260000000000001",
+      "Cd": "0.5640000000000001",
+      "Pb": "0.41600000000000004",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": true,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": true,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "ฟักทองญี่ปุ่น",
+    "date": "12 ม.ค.69",
+    "val": {
+      "As": "0.061",
+      "Cd": "0.10400000000000001",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "โหระพา",
+    "date": "12 ม.ค.69",
+    "val": {
+      "As": "0.801",
+      "Cd": "0.049999999999999996",
+      "Pb": "0.18600000000000003",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "มะเขือเปราะ",
+    "date": "12 ม.ค.69",
+    "val": {
+      "As": "0.092",
+      "Cd": "0.48500000000000004",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "ปวยเล้ง",
+    "date": "12 ม.ค.69",
+    "val": {
+      "As": "0.9580000000000001",
+      "Cd": "0.44000000000000006",
+      "Pb": "0.42500000000000004",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 1.0,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": true,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "มะเขือยาว",
+    "date": "12 ม.ค.69",
+    "val": {
+      "As": "0.5660000000000001",
+      "Cd": "0.132",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "ผักกาดขาวปลี",
+    "date": "12 ม.ค.69",
+    "val": {
+      "As": "0.914",
+      "Cd": "0.20500000000000002",
+      "Pb": "0.039",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "ผักกาดฮ่องเต้",
+    "date": "12 ม.ค.69",
+    "val": {
+      "As": "0.754",
+      "Cd": "0.256",
+      "Pb": "0.28700000000000003",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "เบบี้แครอท",
+    "date": "12 ม.ค.69",
+    "val": {
+      "As": "0.9770000000000001",
+      "Cd": "0.331",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.1,
+      "Cd": 0.1,
+      "Pb": 0.2,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.1,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "ปวยเล้ง",
+    "date": "12 ม.ค.69",
+    "val": {
+      "As": "0.7070000000000001",
+      "Cd": "0.537",
+      "Pb": "0.24200000000000002",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 1.0,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ข้าวโพดฝักสด",
+    "date": "12 ม.ค.69",
+    "val": {
+      "As": "0.037",
+      "Cd": "0.039",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ข้าวโพดฝักสด",
+    "date": "12 ม.ค.69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.02",
+      "Pb": "0.129",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": true,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "ข้าวโพดฝักสด",
+    "date": "13 ม.ค.69",
+    "val": {
+      "As": "0.162",
+      "Cd": "0.024",
+      "Pb": "0.055",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": true,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เวียงเชียงรุ้ง",
+    "samp": "ข้าวโพดฝักสด",
+    "date": "13 ม.ค.69",
+    "val": {
+      "As": "0.48900000000000005",
+      "Cd": "0.023",
+      "Pb": "0.30200000000000005",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": true,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": true,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เวียงเชียงรุ้ง",
+    "samp": "ข้าวโพดฝักสด",
+    "date": "13 ม.ค.69",
+    "val": {
+      "As": "0.045",
+      "Cd": "0.059",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เวียงเชียงรุ้ง",
+    "samp": "ข้าวโพดฝักสด",
+    "date": "13 ม.ค.69",
+    "val": {
+      "As": "0.35400000000000004",
+      "Cd": "0.020999999999999998",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "ข้าวโพดฝักสด",
+    "date": "13 ม.ค.69",
+    "val": {
+      "As": "0.126",
+      "Cd": "0.047",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เมือง",
+    "samp": "ข้าวโพดฝักสด",
+    "date": "13 ม.ค.69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.037",
+      "Pb": "0.092",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": true,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เวียงเชียงรุ้ง",
+    "samp": "มะเขือม่วง",
+    "date": "14 ม.ค.69",
+    "val": {
+      "As": "0.461",
+      "Cd": "0.10900000000000001",
+      "Pb": "0.18400000000000002",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เวียงเชียงรุ้ง",
+    "samp": "มะเขือม่วง",
+    "date": "14 ม.ค.69",
+    "val": {
+      "As": "0.253",
+      "Cd": "0.082",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ถั่วพุ่ม",
+    "date": "23 ม.ค. 69",
+    "val": {
+      "As": "0.35100000000000003",
+      "Cd": "0.028",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 2.0,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "พริกขี้หนูผลใหญ่",
+    "date": "23 ม.ค. 69",
+    "val": {
+      "As": "0.458",
+      "Cd": "0.11000000000000001",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "พริกขี้หนูผลใหญ่",
+    "date": "23 ม.ค. 69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.095",
+      "Pb": "0.23800000000000002",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": true,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ข้าวโพดข้าวเหนียว",
+    "date": "23 ม.ค. 69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.039",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ฟักทองญี่ปุ่น",
+    "date": "23 ม.ค. 69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.02",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "กะหล่ำปลี",
+    "date": "23 ม.ค. 69",
+    "val": {
+      "As": "0.386",
+      "Cd": "0.065",
+      "Pb": "0.1",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ผักกาดเขียวปลี",
+    "date": "23 ม.ค. 69",
+    "val": {
+      "As": "0.5930000000000001",
+      "Cd": "0.30200000000000005",
+      "Pb": "0.23500000000000001",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ถั่วพุ่ม",
+    "date": "23 ม.ค. 69",
+    "val": {
+      "As": "0.35800000000000004",
+      "Cd": "0.017",
+      "Pb": "0.137",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.2,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.1,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": true,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ถั่วพุ่ม",
+    "date": "23 ม.ค. 69",
+    "val": {
+      "As": "0.78",
+      "Cd": "0.034",
+      "Pb": "0.04",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.2,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.1,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ฟักทองญี่ปุ่น",
+    "date": "23 ม.ค. 69",
+    "val": {
+      "As": "0.35500000000000004",
+      "Cd": "0.04",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "มะเขือม่วง",
+    "date": "23 ม.ค. 69",
+    "val": {
+      "As": "0.18200000000000002",
+      "Cd": "0.065",
+      "Pb": "0.37200000000000005",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": true,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": true,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เวียงชัย",
+    "samp": "พริกขี้หนูผลใหญ่",
+    "date": "17 ก.พ.69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.30300000000000005",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เวียงชัย",
+    "samp": "มะระ",
+    "date": "17 ก.พ.69",
+    "val": {
+      "As": "0.073",
+      "Cd": "0.065",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เวียงชัย",
+    "samp": "พริกหนุ่ม",
+    "date": "17 ก.พ.69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.24000000000000002",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงราย",
+    "dist": "เวียงชัย",
+    "samp": "พริกขี้หนูผลใหญ่",
+    "date": "17 ก.พ.69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.336",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "กระเทียมหัว",
+    "date": "20 ก.พ.69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.139",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.1,
+      "Cd": 0.1,
+      "Pb": 0.2,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "กระเทียมหัว",
+    "date": "20 ก.พ.69",
+    "val": {
+      "As": "0.24700000000000003",
+      "Cd": "0.167",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.1,
+      "Cd": 0.1,
+      "Pb": 0.2,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "สับปะรด",
+    "date": "20 ก.พ.69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.115",
+      "Pb": "0.329",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.1,
+      "Cd": 0.1,
+      "Pb": 0.2,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": true,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": true,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "มะเขือม่วง",
+    "date": "20 ก.พ.69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.139",
+      "Pb": "0.171",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": true,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "พริกขี้หนูผลใหญ่",
+    "date": "20 ก.พ.69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.23700000000000002",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "มันเทศญี่ปุ่น",
+    "date": "20 ก.พ.69",
+    "val": {
+      "As": "0.5820000000000001",
+      "Cd": "0.138",
+      "Pb": "0.078",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "พริกขี้หนูผลใหญ่",
+    "date": "20 ก.พ.69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.17300000000000001",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "มะเขือยาว",
+    "date": "20 ก.พ.69",
+    "val": {
+      "As": "0.24500000000000002",
+      "Cd": "0.229",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ข่า",
+    "date": "20 ก.พ.69",
+    "val": {
+      "As": "0.26",
+      "Cd": "0.06999999999999999",
+      "Pb": "1.155",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.1,
+      "Cd": 0.1,
+      "Pb": 0.2,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.1,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": false,
+      "Pb": true,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": true,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "กระเทียมหัว",
+    "date": "20 ก.พ.69",
+    "val": {
+      "As": "0.278",
+      "Cd": "0.112",
+      "Pb": "0.29500000000000004",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.1,
+      "Cd": 0.1,
+      "Pb": 0.2,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": true,
+      "Cd": true,
+      "Pb": true,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": true,
+      "Hg": false
+    },
+    "euFail": true,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ส้มสายน้ำผึ้ง",
+    "date": "20 ก.พ.69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.038",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.1,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": false
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ข้าวโพดฝักสด",
+    "date": "20 ก.พ.69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.155",
+      "Pb": "0.033",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": true
+  },
+  {
+    "prov": "เชียงใหม่",
+    "dist": "แม่อาย",
+    "samp": "ข้าวโพดเลี้ยงสัตว์",
+    "date": "20 ก.พ.69",
+    "val": {
+      "As": "ND",
+      "Cd": "0.135",
+      "Pb": "ND",
+      "Hg": "ND"
+    },
+    "euStd": {
+      "As": 0.2,
+      "Cd": 0.2,
+      "Pb": 0.30000000000000004,
+      "Hg": 0.02
+    },
+    "phStd": {
+      "As": 2.0,
+      "Cd": 0.049999999999999996,
+      "Pb": 0.049999999999999996,
+      "Hg": 0.02
+    },
+    "euBad": {
+      "As": false,
+      "Cd": false,
+      "Pb": false,
+      "Hg": false
+    },
+    "phBad": {
+      "As": false,
+      "Cd": true,
+      "Pb": false,
+      "Hg": false
+    },
+    "euFail": false,
+    "phFail": true
+  }
+]

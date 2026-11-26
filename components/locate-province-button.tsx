@@ -40,7 +40,7 @@ export function LocateProvinceButton() {
       <Button
         className="h-[42px] rounded-lg bg-background shadow-[0_2px_7px_#1c35500e] dark:bg-background"
         disabled={location.status === "loading"}
-        onClick={locateProvince}
+        onClick={() => locateProvince()}
         variant="outline"
       >
         <IconCurrentLocation aria-hidden="true" />

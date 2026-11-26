@@ -616,7 +616,7 @@ export function ArsenicAlerts() {
                       )}
                     <Button
                       disabled={location.status === "loading"}
-                      onClick={locateProvince}
+                      onClick={() => locateProvince()}
                       size="sm"
                       variant="outline"
                     >

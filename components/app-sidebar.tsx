@@ -43,11 +43,21 @@ const provinceGroups = [
   { id: "unquantified", label: "มีผลตรวจแบบ ND หรือขีดจำกัดการรายงาน" },
   { id: "unknown", label: "ไม่มีผลตรวจน้ำผิวดินในชุดนี้" },
 ] as const;
+const provinceGroupColors = {
+  danger: "var(--destructive)",
+  risk: "var(--color-yellow-500)",
+  threshold: "#85beca",
+  safe: "var(--primary)",
+  unquantified:
+    "color-mix(in srgb, var(--muted-foreground) 18%, var(--background))",
+  unknown: "color-mix(in srgb, var(--muted-foreground) 18%, var(--background))",
+} as const;
+type ProvinceGroupId = keyof typeof provinceGroupColors;
 
 const provinces = mapProvinces
   .map(({ code, name }) => {
     const data = measurementsByProvince.get(code);
-    const group = data?.peak
+    const group: ProvinceGroupId = data?.peak
       ? getLevel(data.peak.value)
       : data
         ? "unquantified"
@@ -55,6 +65,48 @@ const provinces = mapProvinces
     return { code, name, group, hasNews: getAreaNews(code).length > 0 };
   })
   .sort((a, b) => a.name.localeCompare(b.name, "th"));
+
+function ProvinceRow({
+  province,
+  levelLabel,
+  onOpen,
+}: {
+  province: (typeof provinces)[number];
+  levelLabel?: string;
+  onOpen: (code: string) => void;
+}) {
+  const neutral =
+    province.group === "unquantified" || province.group === "unknown";
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        aria-description={
+          provinceGroups.find(({ id }) => id === province.group)?.label
+        }
+        aria-haspopup="dialog"
+        className="min-h-10 py-2 pr-12 font-medium text-base"
+        onClick={() => onOpen(province.code)}
+      >
+        <span
+          aria-hidden="true"
+          className={`size-2.5 shrink-0 rounded-full ${neutral ? "border border-muted-foreground/40" : ""}`}
+          style={{ backgroundColor: provinceGroupColors[province.group] }}
+        />
+        <span className="flex min-w-0 flex-col">
+          <span>{province.name}</span>
+          {levelLabel && (
+            <span className="text-muted-foreground text-xs">{levelLabel}</span>
+          )}
+        </span>
+      </SidebarMenuButton>
+      {province.hasNews && (
+        <SidebarMenuBadge className="h-7 text-muted-foreground">
+          มีข่าว
+        </SidebarMenuBadge>
+      )}
+    </SidebarMenuItem>
+  );
+}
 
 function LocalWaterSummary({
   openDetails,
@@ -105,7 +157,11 @@ function LocalWaterSummary({
             ดูผลตรวจและวิธีใช้น้ำ
           </Button>
         ) : (
-          <Button disabled={loading} onClick={locateProvince} variant="outline">
+          <Button
+            disabled={loading}
+            onClick={() => locateProvince()}
+            variant="outline"
+          >
             <IconCurrentLocation aria-hidden="true" />
             {location.status === "error" ? "ลองอีกครั้ง" : "ใช้ตำแหน่งของฉัน"}
           </Button>
@@ -116,11 +172,15 @@ function LocalWaterSummary({
 }
 
 export default function AppSidebar() {
-  const { focusProvince } = useProvinceMapNavigation();
+  const { focusProvince, location } = useProvinceMapNavigation();
   const { isMobile, setOpenMobile } = useSidebar();
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
   const matches = provinces.filter(({ name }) => name.includes(query));
+  const yourProvince =
+    location.status === "found"
+      ? provinces.find(({ code }) => code === location.code)
+      : undefined;
 
   function openDetails(code: string) {
     if (isMobile) setOpenMobile(false);
@@ -161,6 +221,33 @@ export default function AppSidebar() {
         </SidebarGroup>
       </SidebarHeader>
       <SidebarContent className="scroll-fade">
+        {yourProvince && (
+          <SidebarGroup>
+            <SidebarGroupLabel className="gap-2">
+              <IconCurrentLocation aria-hidden="true" className="size-4" />
+              <span
+                aria-hidden="true"
+                className={`size-2.5 shrink-0 rounded-full ${yourProvince.group === "unknown" || yourProvince.group === "unquantified" ? "border border-muted-foreground/40" : ""}`}
+                style={{
+                  backgroundColor: provinceGroupColors[yourProvince.group],
+                }}
+              />
+              จังหวัดของคุณ
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <ProvinceRow
+                  levelLabel={
+                    provinceGroups.find(({ id }) => id === yourProvince.group)
+                      ?.label
+                  }
+                  onOpen={openDetails}
+                  province={yourProvince}
+                />
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
         {!matches.length && (
           <p className="px-4 py-3 text-muted-foreground text-sm">
             ไม่พบจังหวัดที่ค้นหา
@@ -172,24 +259,27 @@ export default function AppSidebar() {
 
           return (
             <SidebarGroup key={id}>
-              <SidebarGroupLabel>{label}</SidebarGroupLabel>
+              <SidebarGroupLabel className="gap-2">
+                <span
+                  aria-hidden="true"
+                  className={`size-2.5 shrink-0 rounded-full ${id === "unknown" || id === "unquantified" ? "border border-muted-foreground/40" : ""}`}
+                  style={{
+                    backgroundColor:
+                      provinceGroupColors[
+                        id as keyof typeof provinceGroupColors
+                      ],
+                  }}
+                />
+                {label}
+              </SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {group.map(({ code, name, hasNews }) => (
-                    <SidebarMenuItem key={code}>
-                      <SidebarMenuButton
-                        aria-haspopup="dialog"
-                        className="h-10 pr-12 font-medium text-base"
-                        onClick={() => openDetails(code)}
-                      >
-                        {name}
-                      </SidebarMenuButton>
-                      {hasNews && (
-                        <SidebarMenuBadge className="h-7 text-muted-foreground">
-                          มีข่าว
-                        </SidebarMenuBadge>
-                      )}
-                    </SidebarMenuItem>
+                  {group.map((province) => (
+                    <ProvinceRow
+                      key={province.code}
+                      onOpen={openDetails}
+                      province={province}
+                    />
                   ))}
                 </SidebarMenu>
               </SidebarGroupContent>
