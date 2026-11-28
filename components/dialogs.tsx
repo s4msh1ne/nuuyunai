@@ -1139,7 +1139,7 @@ export function ChatDialog() {
   useEffect(() => () => activeRequest.current?.controller.abort(), []);
 
   function focusChat() {
-    (closeButton.current ?? chatTitle.current)?.focus();
+    (closeButton.current ?? chatTitle.current)?.focus({ preventScroll: true });
   }
 
   function stop() {

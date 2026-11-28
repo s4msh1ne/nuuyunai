@@ -87,13 +87,13 @@ export function ResponsiveDialogContent({
   return (
     <DrawerContent
       className={cn(
-        "rounded-b-none [--drawer-inset:0px] motion-reduce:transition-none data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-1rem)]",
+        "w-full rounded-b-none [--drawer-inset:0px] motion-reduce:transition-none data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-1rem)]",
         drawerClassName,
       )}
     >
       <div
         className={cn(
-          "flex min-h-0 flex-1 flex-col gap-4 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]",
+          "flex min-h-0 min-w-0 flex-1 flex-col gap-4 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]",
           drawerBodyClassName,
         )}
       >
@@ -124,7 +124,7 @@ export function ResponsiveDialogHeader({
   ...props
 }: ComponentProps<typeof DialogHeader>) {
   return useContext(DrawerMode) ? (
-    <DrawerHeader className={cn("gap-1.5 p-0", className)} {...props} />
+    <DrawerHeader className={cn("w-full gap-1.5 p-0", className)} {...props} />
   ) : (
     <DialogHeader className={className} {...props} />
   );
