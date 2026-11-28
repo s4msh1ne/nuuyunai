@@ -46,6 +46,7 @@ import {
   ResponsiveDialogClose,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
+  ResponsiveDialogHeader,
   ResponsiveDialogTitle,
   ResponsiveDialogTrigger,
 } from "@/components/responsive-dialog";
@@ -62,7 +63,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { DialogFooter, DialogHeader } from "@/components/ui/dialog";
+import { DialogFooter } from "@/components/ui/dialog";
 import {
   Empty,
   EmptyContent,
@@ -183,7 +184,7 @@ export const MapDialog = memo(function MapDialog({
       open={dialog.open}
     >
       <ResponsiveDialogContent className="sm:max-w-xl lg:has-data-province-result-details:max-w-7xl">
-        <DialogHeader className="max-md:shrink-0">
+        <ResponsiveDialogHeader>
           <ResponsiveDialogTitle className="font-semibold text-xl">
             {title}
           </ResponsiveDialogTitle>
@@ -192,7 +193,7 @@ export const MapDialog = memo(function MapDialog({
               {description}
             </ResponsiveDialogDescription>
           )}
-        </DialogHeader>
+        </ResponsiveDialogHeader>
         <div
           className="no-scrollbar scroll-fade lg:has-data-province-result-details:mask-none -mx-4 max-h-[60vh] min-h-0 overflow-y-auto px-4 py-1 lg:has-data-province-result-details:max-h-none lg:has-data-province-result-details:overflow-visible"
           key={dialog.kind}
@@ -733,7 +734,7 @@ export function AlertsDialog() {
         className="flex max-h-[calc(100dvh-1rem)] flex-col gap-4 overflow-hidden sm:max-w-lg"
         showCloseButton={false}
       >
-        <DialogHeader className="shrink-0 flex-row items-start justify-between">
+        <ResponsiveDialogHeader className="shrink-0 flex-row items-start justify-between">
           <div className="flex min-w-0 flex-col gap-1.5">
             <ResponsiveDialogTitle>การแจ้งเตือนสารหนู</ResponsiveDialogTitle>
             <ResponsiveDialogDescription>
@@ -751,7 +752,7 @@ export function AlertsDialog() {
           >
             <IconX />
           </ResponsiveDialogClose>
-        </DialogHeader>
+        </ResponsiveDialogHeader>
         <Tabs
           className="min-h-0 flex-1 gap-3"
           onValueChange={setTab}
@@ -1255,7 +1256,7 @@ export function ChatDialog() {
         initialFocus={closeButton}
         showCloseButton={false}
       >
-        <DialogHeader className="shrink-0 flex-row items-center gap-3 border-b px-4 py-3.5 text-left sm:px-6">
+        <ResponsiveDialogHeader className="shrink-0 flex-row items-center gap-3 border-b px-4 py-3.5 text-left sm:px-6">
           <NuuAvatar />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <ResponsiveDialogTitle ref={chatTitle} tabIndex={-1}>
@@ -1293,7 +1294,7 @@ export function ChatDialog() {
           >
             <IconX />
           </ResponsiveDialogClose>
-        </DialogHeader>
+        </ResponsiveDialogHeader>
 
         <MessageScrollerProvider
           autoScroll

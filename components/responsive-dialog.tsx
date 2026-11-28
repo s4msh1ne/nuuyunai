@@ -12,6 +12,7 @@ import {
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
@@ -20,6 +21,7 @@ import {
   DrawerClose,
   DrawerContent,
   DrawerDescription,
+  DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
@@ -115,6 +117,23 @@ export function ResponsiveDialogClose(
   props: ComponentProps<typeof DialogClose>,
 ) {
   return useContext(DrawerMode) ? null : <DialogClose {...props} />;
+}
+
+export function ResponsiveDialogHeader({
+  className,
+  ...props
+}: ComponentProps<typeof DialogHeader>) {
+  return useContext(DrawerMode) ? (
+    <DrawerHeader
+      className={cn(
+        "gap-1.5 p-0 group-data-[swipe-axis=y]/drawer-popup:text-left",
+        className,
+      )}
+      {...props}
+    />
+  ) : (
+    <DialogHeader className={className} {...props} />
+  );
 }
 
 export function ResponsiveDialogTitle(
