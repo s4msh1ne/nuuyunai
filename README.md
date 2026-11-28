@@ -52,15 +52,9 @@ ARSENIC_PUSH_SECRET=...
 
 ## รันแชตหนูจังในเครื่อง
 
-แชตค้นผลตรวจย้อนหลังจาก CSV ใน `backend/data` ผ่าน FastAPI ใช้ Python 3.11 ขึ้นไป เปิด PowerShell ที่โฟลเดอร์โปรเจกต์แล้วรัน
+รัน `bun run dev` จากโฟลเดอร์โปรเจกต์ แล้วกด «คุยกับหนูจัง AI» Next.js ให้บริการทั้งหน้าเว็บและ `POST /api/arsenic/chat` ซึ่งค้นผลตรวจย้อนหลังจาก CSV ใน `backend/data` โดยตรง
 
-```powershell
-python -m venv backend/.venv
-.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
-.\backend\.venv\Scripts\python.exe -m uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000
-```
-
-อีกหน้าต่างให้รัน `bun run dev` แล้วกด «คุยกับหนูจัง AI» FastAPI ค้นผลตรวจจากชุดข้อมูล ส่วน Gemini หรือโมเดลในเครื่องเรียบเรียงคำตอบตามคำถามและบริบท
+ถ้าใช้ชุดข้อมูลอื่น ให้ตั้ง `ARSENIC_DATA_DIR` เป็นพาธไปยังโฟลเดอร์ที่มี `arsenic_dataset.csv`, `station_registry.csv`, `source_inventory.csv` และ `arsenic_place_names.json` (ถ้ามี) แล้วเริ่ม Next.js ใหม่
 
 สำหรับการใช้โมเดลในเครื่อง ใช้ `llama-server` จาก [llama.cpp](https://github.com/ggml-org/llama.cpp/releases) กับโมเดล Qwen3-4B-Instruct-2507 (~2.5 GB) เปิดอีกหน้าต่างแล้วรัน
 
@@ -80,11 +74,9 @@ GEMINI_API_KEY=YOUR_API_KEY
 # GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
-เริ่ม Next.js ใหม่เพื่อโหลดคีย์ แชตส่งคำถามและประวัติที่ตอบแล้วสูงสุด 6 รอบให้ Gemini Interactions API โดยตั้ง `store: false` คำถามผลตรวจจะค้นจาก FastAPI แล้วส่งข้อมูลที่พบให้โมเดลเรียบเรียงคำตอบ คำแนะนำเรื่องสารหนูอ้างอิง WHO และ CDC
+เริ่ม Next.js ใหม่เพื่อโหลดคีย์ แชตส่งคำถามและประวัติที่ตอบแล้วสูงสุด 6 รอบให้ Gemini Interactions API โดยตั้ง `store: false` สำหรับคำถามผลตรวจ Next.js จะส่งข้อมูลที่ค้นพบให้โมเดลเรียบเรียงคำตอบ คำแนะนำเรื่องสารหนูอ้างอิง WHO และ CDC
 
-หากโมเดลเริ่มต้นตอบ HTTP 503 หรือหมดเวลารอ ระบบจะลอง `gemini-3.1-flash-lite` ก่อนใช้โมเดลในเครื่อง เมื่อตั้ง `GEMINI_MODEL` ระบบจะใช้โมเดล Gemini ที่ระบุ ถ้าตัวโมเดลเรียบเรียงคำตอบไม่ได้ แชตยังแสดงผลจาก FastAPI สำหรับคำถามที่ค้นข้อมูลได้
-
-ตั้ง `ARSENIC_API_URL` ใน Next.js หาก FastAPI อยู่ที่ URL อื่น เมื่อรัน FastAPI นอกเครื่อง ให้ตั้ง `ARSENIC_API_TOKEN` ค่าเดียวกันทั้งบนโฮสต์ FastAPI และฝั่งเซิร์ฟเวอร์ Next.js
+หากโมเดลเริ่มต้นตอบ HTTP 503 หรือหมดเวลารอ ระบบจะลอง `gemini-3.1-flash-lite` ก่อนใช้โมเดลในเครื่อง เมื่อตั้ง `GEMINI_MODEL` ระบบจะใช้โมเดล Gemini ที่ระบุ สำหรับคำถามที่ค้นข้อมูลได้ ถ้าโมเดลเรียบเรียงคำตอบไม่ได้ แชตจะแสดงผลจากชุดข้อมูลโดยตรง
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 

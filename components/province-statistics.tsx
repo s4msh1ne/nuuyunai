@@ -4,20 +4,17 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   LabelList,
+  type LabelProps,
   Line,
   LineChart,
+  Rectangle,
   ReferenceLine,
+  Text,
+  usePlotArea,
   XAxis,
   YAxis,
 } from "recharts";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   type ChartConfig,
   ChartContainer,
@@ -34,7 +31,6 @@ import {
 } from "@/components/ui/table";
 import {
   arsenicStandard,
-  formatMeasurement,
   formatMeasurementPeriod,
   getLevel,
   getStationLabel,
@@ -46,21 +42,58 @@ import {
 const trendChartConfig = {
   value: { label: "สารหนู", color: "var(--primary)" },
 } satisfies ChartConfig;
+const trendAxisPadding = 24;
 
 const levelChartConfig = {
   count: { label: "จำนวนตัวอย่าง" },
 } satisfies ChartConfig;
 
 const levelColors = {
-  nd: "var(--muted-foreground)",
-  safe: "var(--primary)",
-  threshold: "#85beca",
-  risk: "var(--color-yellow-500)",
-  danger: "var(--destructive)",
+  nd: { bar: "var(--muted-foreground)", text: "var(--background)" },
+  safe: { bar: "var(--primary)", text: "var(--primary-foreground)" },
+  threshold: { bar: "#85beca", text: "var(--color-neutral-950)" },
+  risk: { bar: "var(--color-yellow-500)", text: "var(--color-neutral-950)" },
+  danger: { bar: "var(--destructive)", text: "var(--color-neutral-950)" },
 } as const;
 
 function formatSignificant(value: number) {
   return String(Number(value.toPrecision(4)));
+}
+
+function TrendValueLabel({
+  index,
+  pointCount,
+  value,
+  viewBox,
+}: LabelProps & { pointCount: number }) {
+  const plot = usePlotArea();
+  if (
+    !plot?.width ||
+    index == null ||
+    typeof value !== "number" ||
+    !viewBox ||
+    !("x" in viewBox)
+  ) {
+    return null;
+  }
+
+  // Space labels from the latest point so it stays labeled at every width.
+  const pointSpan = Math.max(1, plot.width - 2 * trendAxisPadding);
+  const labelStep = Math.max(1, Math.ceil((52 * (pointCount - 1)) / pointSpan));
+  if ((pointCount - 1 - index) % labelStep !== 0) return null;
+
+  return (
+    <Text
+      className="fill-foreground tabular-nums"
+      fontSize={12}
+      textAnchor="middle"
+      verticalAnchor="end"
+      x={viewBox.x}
+      y={viewBox.y - 10}
+    >
+      {formatSignificant(value)}
+    </Text>
+  );
 }
 
 export function ProvinceStatistics({ data }: { data: ProvinceMeasurements }) {
@@ -102,25 +135,6 @@ export function ProvinceStatistics({ data }: { data: ProvinceMeasurements }) {
     return b.max - a.max;
   });
 
-  const firstPeriods = entries
-    .map((entry) => entry.period.split("/")[0])
-    .filter(Boolean)
-    .sort();
-  const lastPeriods = entries
-    .map((entry) => entry.period.split("/").at(-1) ?? "")
-    .filter(Boolean)
-    .sort();
-  const minPeriod = firstPeriods[0];
-  const maxPeriod = lastPeriods.at(-1);
-  const dateRange =
-    minPeriod && maxPeriod
-      ? formatMeasurementPeriod({
-          period:
-            minPeriod === maxPeriod ? minPeriod : `${minPeriod}/${maxPeriod}`,
-          round: null,
-        })
-      : "–";
-
   const monthlyPeak = new Map<string, number>();
   for (const entry of quantifiedEntries) {
     const month = entry.period.split("/").at(-1)?.slice(0, 7);
@@ -139,11 +153,13 @@ export function ProvinceStatistics({ data }: { data: ProvinceMeasurements }) {
     key: keyof typeof levelColors;
     label: string;
     count: number;
+    fill: string;
   }[] = [
     {
       key: "nd",
       label: "ตรวจไม่พบ/ต่ำกว่าขีดจำกัด",
       count: entries.filter((entry) => entry.value === null).length,
+      fill: levelColors.nd.bar,
     },
     ...(["safe", "threshold", "risk", "danger"] as const).map((level) => ({
       key: level,
@@ -151,64 +167,38 @@ export function ProvinceStatistics({ data }: { data: ProvinceMeasurements }) {
       count: quantifiedEntries.filter(
         (entry) => getLevel(entry.value) === level,
       ).length,
+      fill: levelColors[level].bar,
     })),
-  ];
-
-  const summary = [
-    { label: "จำนวนตัวอย่าง", value: String(entries.length) },
-    { label: "จำนวนสถานี", value: String(stations.size) },
-    {
-      label: "เกินเกณฑ์ 0.01 mg/L",
-      value: data.quantifiedCount
-        ? `${((data.aboveStandard / data.quantifiedCount) * 100).toFixed(1)}%`
-        : "–",
-      description: `${data.aboveStandard} จาก ${data.quantifiedCount} ค่าที่วัดเป็นตัวเลข`,
-    },
-    {
-      label: "ค่าสูงสุด",
-      value: data.peak ? formatMeasurement(data.peak) : "–",
-    },
-    { label: "ช่วงเวลาที่มีข้อมูล", value: dateRange },
   ];
 
   return (
     <div className="grid gap-5">
-      <section className="grid gap-3">
-        <h2 className="font-medium text-base">สถิติผลตรวจ</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          {summary.map(({ label, value, description }) => (
-            <Card key={label}>
-              <CardHeader>
-                <CardDescription>{label}</CardDescription>
-                <CardTitle className="text-lg tabular-nums">{value}</CardTitle>
-                {description && (
-                  <CardDescription className="text-xs">
-                    {description}
-                  </CardDescription>
-                )}
-              </CardHeader>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      {quantifiedEntries.length > 0 && (
+      {trendData.length > 0 && (
         <section className="grid gap-3">
-          <h2 className="font-medium text-base">แนวโน้มผลตรวจตามช่วงเวลา</h2>
+          <div className="grid gap-1">
+            <h2 className="font-medium text-base">แนวโน้มผลตรวจตามช่วงเวลา</h2>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-muted-foreground text-sm">
+              <span>ค่าสูงสุดรายเดือน (mg/L)</span>
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="w-4 border-destructive border-t border-dashed"
+                />
+                เกณฑ์ {arsenicStandard} mg/L
+              </span>
+            </div>
+          </div>
           <ChartContainer
             className="aspect-auto h-64 w-full"
             config={trendChartConfig}
           >
-            <LineChart
-              accessibilityLayer
-              data={trendData}
-              margin={{ left: 12, right: 16, top: 12 }}
-            >
+            <LineChart accessibilityLayer data={trendData}>
               <CartesianGrid vertical={false} />
               <XAxis
                 axisLine={false}
                 dataKey="month"
                 minTickGap={24}
+                padding={{ left: trendAxisPadding, right: trendAxisPadding }}
                 tickFormatter={(month) =>
                   formatMeasurementPeriod({
                     period: String(month),
@@ -219,43 +209,44 @@ export function ProvinceStatistics({ data }: { data: ProvinceMeasurements }) {
                 tickMargin={8}
               />
               <YAxis
-                axisLine={false}
-                tickFormatter={(value) => `${value} mg/L`}
-                tickLine={false}
-                tickMargin={8}
-                width={64}
+                domain={[0, (max: number) => Math.max(max, arsenicStandard)]}
+                hide
+                padding={{ top: 24 }}
               />
               <ChartTooltip
                 content={
                   <ChartTooltipContent
-                    formatter={(value) => `${value} mg/L`}
+                    indicator="line"
                     labelFormatter={(month) =>
                       formatMeasurementPeriod({
                         period: String(month),
                         round: null,
                       })
                     }
+                    valueFormatter={(value) => `${value} mg/L`}
                   />
                 }
                 cursor={false}
               />
               <ReferenceLine
-                label={{
-                  value: "เกณฑ์ 0.01 mg/L",
-                  position: "insideTopRight",
-                }}
                 stroke="var(--destructive)"
                 strokeDasharray="5 5"
                 y={arsenicStandard}
               />
               <Line
-                activeDot={{ r: 5 }}
+                activeDot={{ r: 6 }}
                 dataKey="value"
-                dot={{ r: 3 }}
+                dot={{ fill: "var(--color-value)", r: 3 }}
+                isAnimationActive={false}
                 stroke="var(--color-value)"
                 strokeWidth={2}
                 type="monotone"
-              />
+              >
+                <LabelList
+                  content={<TrendValueLabel pointCount={trendData.length} />}
+                  dataKey="value"
+                />
+              </Line>
             </LineChart>
           </ChartContainer>
         </section>
@@ -271,25 +262,64 @@ export function ProvinceStatistics({ data }: { data: ProvinceMeasurements }) {
             accessibilityLayer
             data={levelData}
             layout="vertical"
-            margin={{ left: 0, right: 24 }}
+            margin={{
+              right: 16,
+            }}
           >
-            <XAxis hide type="number" />
+            <CartesianGrid horizontal={false} />
+            <XAxis dataKey="count" hide type="number" />
             <YAxis
               axisLine={false}
               dataKey="label"
-              interval={0}
+              hide
+              tickFormatter={(value) => value.slice(0, 3)}
               tickLine={false}
+              tickMargin={10}
               type="category"
-              width={190}
             />
-            <ChartTooltip content={<ChartTooltipContent />} cursor={false} />
-            <Bar dataKey="count" maxBarSize={30} radius={4}>
-              {levelData.map(({ key }) => (
-                <Cell fill={levelColors[key]} key={key} />
-              ))}
+            <ChartTooltip
+              content={<ChartTooltipContent indicator="line" />}
+              cursor={false}
+            />
+
+            <Bar
+              dataKey="count"
+              isAnimationActive={false}
+              maxBarSize={26}
+              radius={4}
+              shape={<Rectangle />}
+            >
+              <LabelList
+                content={({ index, value, viewBox }) => {
+                  const level = levelData[index ?? -1];
+                  if (!level || !viewBox || !("width" in viewBox)) return <g />;
+
+                  const { x = 0, y = 0, width = 0, height = 0 } = viewBox;
+                  const fitsInside = width >= (level.key === "nd" ? 168 : 112);
+
+                  return (
+                    <Text
+                      fill={
+                        fitsInside
+                          ? levelColors[level.key].text
+                          : "var(--foreground)"
+                      }
+                      fontSize={12}
+                      verticalAnchor={fitsInside ? "middle" : "end"}
+                      x={x + (fitsInside ? 8 : 0)}
+                      y={y + (fitsInside ? height / 2 : -3)}
+                    >
+                      {value}
+                    </Text>
+                  );
+                }}
+                dataKey="label"
+              />
               <LabelList
                 dataKey="count"
                 fill="var(--foreground)"
+                fontSize={12}
+                offset={8}
                 position="right"
               />
             </Bar>
@@ -299,38 +329,46 @@ export function ProvinceStatistics({ data }: { data: ProvinceMeasurements }) {
 
       <section className="grid gap-3">
         <h2 className="font-medium text-base">สรุปผลตรวจแยกตามสถานี</h2>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>สถานี</TableHead>
-              <TableHead className="text-right">จำนวนตัวอย่าง</TableHead>
-              <TableHead className="text-right">ค่าสูงสุด</TableHead>
-              <TableHead className="text-right">ค่าเฉลี่ย</TableHead>
-              <TableHead className="text-right">เกินเกณฑ์</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {stationRows.map((station) => (
-              <TableRow key={station.stationKey}>
-                <TableCell>{station.label}</TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {station.count}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {station.max === null ? "–" : `${station.max} mg/L`}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {station.mean === null
-                    ? "–"
-                    : `${formatSignificant(station.mean)} mg/L`}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {station.aboveStandard}
-                </TableCell>
+        <div className="overflow-hidden rounded-xl border">
+          <Table>
+            <TableHeader className="sticky top-0 z-10 bg-muted">
+              <TableRow>
+                <TableHead>สถานี</TableHead>
+                <TableHead className="text-right">จำนวนตัวอย่าง</TableHead>
+                <TableHead className="text-right">ค่าสูงสุด</TableHead>
+                <TableHead className="text-right">ค่าเฉลี่ย</TableHead>
+                <TableHead className="text-right">เกินเกณฑ์</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {stationRows.map((station) => (
+                <TableRow key={station.stationKey}>
+                  <TableCell>{station.label}</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {station.count}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {station.max === null ? (
+                      <span className="text-muted-foreground">–</span>
+                    ) : (
+                      `${station.max} mg/L`
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {station.mean === null ? (
+                      <span className="text-muted-foreground">–</span>
+                    ) : (
+                      `${formatSignificant(station.mean)} mg/L`
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {station.aboveStandard}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </section>
     </div>
   );

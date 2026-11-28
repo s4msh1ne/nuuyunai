@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  IconBath,
-  IconChevronDown,
-  IconGlassFull,
-  IconHandStop,
-  IconPhone,
-} from "@tabler/icons-react";
+import Image from "next/image";
 import { useState } from "react";
 import {
   Accordion,
@@ -35,6 +29,7 @@ import {
   ItemContent,
   ItemDescription,
   ItemGroup,
+  ItemHeader,
   ItemMedia,
   ItemTitle,
 } from "./ui/item";
@@ -60,36 +55,12 @@ export function getWaterUseAdvice(value?: number) {
       household: "ตรวจประกาศในพื้นที่ก่อนใช้น้ำจากแม่น้ำโดยตรง",
     };
   }
-  if (value <= 35) {
-    return {
-      title: "เปลี่ยนน้ำสำหรับดื่มและทำอาหาร",
-      drinking: alternateDrinkingWater,
-      householdTitle: "เช็กก่อนอาบน้ำหรือซักผ้า",
-      household: "อาบน้ำหรือซักผ้าได้เมื่อประกาศท้องถิ่นอนุญาต ดูแลเด็กเล็กไม่ให้กลืนน้ำ",
-    };
-  }
-  if (value < 100) {
-    return {
-      title: "แยกน้ำดื่มออกจากน้ำใช้",
-      drinking: alternateDrinkingWater,
-      householdTitle: "ระวังน้ำเข้าปากตอนอาบ",
-      household:
-        "ซักผ้าได้ตามประกาศในพื้นที่ หากต้องอาบน้ำ ให้ระวังน้ำเข้าปากและใช้น้ำสะอาดกับเด็กเล็ก",
-    };
-  }
-  if (value < 500) {
-    return {
-      title: "เปลี่ยนแหล่งน้ำดื่ม",
-      drinking: alternateDrinkingWater,
-      householdTitle: "งดใช้น้ำแหล่งนี้รดผัก",
-      household: "งดใช้น้ำแหล่งนี้รดผักที่กิน และเช็กประกาศท้องถิ่นก่อนอาบน้ำหรือซักผ้า",
-    };
-  }
   return {
-    title: "หยุดใช้น้ำจากแหล่งที่ตรวจพบ",
-    drinking: "งดใช้น้ำแหล่งนี้ทุกกิจกรรม รวมถึงดื่ม ทำอาหาร และอาบน้ำ",
-    householdTitle: "ขอน้ำทดแทน",
-    household: "ติดต่อเทศบาลหรือผู้ให้บริการน้ำเพื่อสอบถามจุดรับน้ำที่ปลอดภัย",
+    title: "เปลี่ยนไปใช้น้ำที่ผ่านการตรวจ",
+    drinking: "ใช้น้ำที่ผ่านการตรวจยืนยันคุณภาพสำหรับดื่ม ทำอาหาร และล้างผักผลไม้",
+    householdTitle: "ติดตามผลตรวจและประกาศในพื้นที่",
+    household:
+      "สอบถามเทศบาลหรือผู้ให้บริการน้ำเรื่องผลตรวจล่าสุดของระบบที่บ้านใช้ และทำตามประกาศท้องถิ่นก่อนใช้น้ำจากแหล่งที่ตรวจพบ",
   };
 }
 
@@ -156,90 +127,53 @@ function WaterReserve() {
 
 export function WaterUseGuide({ value }: { value?: number }) {
   const advice = getWaterUseAdvice(value);
-  const critical = value !== undefined && value >= 500;
+  const exceedsStandard = value !== undefined && value > arsenicStandard;
   const steps = [
     {
       title: advice.title,
       text: advice.drinking,
-      Icon: critical ? IconHandStop : IconGlassFull,
+      image: "/illustrations/water-checked-source.webp",
     },
     {
       title: advice.householdTitle,
       text: advice.household,
-      Icon: critical || value === undefined ? IconPhone : IconBath,
+      image: "/illustrations/water-check-results.webp",
     },
   ];
+  if (exceedsStandard) {
+    steps.splice(1, 0, {
+      title: "อย่าพึ่งการต้มน้ำ",
+      text: "การต้มน้ำหรือเติมคลอรีนกำจัดสารหนูไม่ได้",
+      image: "/illustrations/water-boiling.webp",
+    });
+  }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>ควรทําอะไรบ้าง</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <ItemGroup>
-          {steps.map(({ title, text, Icon }) => (
-            <Item key={title} variant="muted">
-              <ItemMedia>
-                <Icon className="text-primary" />
-              </ItemMedia>
-              <ItemContent>
-                <ItemTitle>
-                  {title}
-                </ItemTitle>
-                <ItemDescription>{text}</ItemDescription>
-              </ItemContent>
-            </Item>
-          ))}
-        </ItemGroup>
-      </CardContent>
-      {/* <Accordion>
-            <AccordionItem value="reserve">
-              <AccordionTrigger>ควรสำรองน้ำเท่าไหร่</AccordionTrigger>
-              <AccordionContent>
-                <WaterReserve />
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="help">
-              <AccordionTrigger>ขอน้ำ แจ้งปัญหา หรือขอคำปรึกษา</AccordionTrigger>
-              <AccordionContent>
-                <ul className="grid gap-2 text-muted-foreground">
-                  <li>จุดแจกน้ำหรือประปาหมู่บ้าน ติดต่อเทศบาลหรือ อบต.</li>
-                  <li>
-                    ตรวจสอบน้ำประปาในเขต กปภ. โทร{" "}
-                    <a className={linkClass} href="tel:1662">
-                      1662
-                    </a>
-                  </li>
-                  <li>
-                    แจ้งเหตุปนเปื้อนต่อกรมควบคุมมลพิษ โทร{" "}
-                    <a className={linkClass} href="tel:1650">
-                      1650
-                    </a>
-                  </li>
-                  <li>หากมีอาการผิดปกติหลังใช้น้ำ ให้พบแพทย์และแจ้งแหล่งน้ำที่ใช้</li>
-                </ul>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-          <p>การต้มและเติมคลอรีนกำจัดสารหนูไม่ได้</p>
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
-            <a
-              className={linkClass}
-              href={publicHealthGuide}
-              rel="noreferrer"
-              target="_blank"
-            >
-              ประกาศคำแนะนำการใช้น้ำ
-            </a>
-            <a
-              className={linkClass}
-              href={publicHealthNotice}
-              rel="noreferrer"
-              target="_blank"
-            >
-              คำแนะนำจากกรมอนามัย
-            </a>
-          </div> */}
-    </Card>
+    <div className="flex flex-col gap-4">
+      <h1 className="font-medium text-base">
+        {exceedsStandard ? "เมื่อผลตรวจเกินเกณฑ์ ควรทำอย่างไร" : "ควรทำอะไรบ้าง"}
+      </h1>
+      <ItemGroup className="gap-0">
+        {steps.map(({ title, text, image }) => (
+          <Item
+            className="flex-nowrap not-first:rounded-t-none not-last:rounded-b-none not-last:border-b-border"
+            key={image}
+            variant="muted"
+          >
+            <ItemMedia className="size-20" variant="image">
+              <Image alt="" height={256} src={image} unoptimized width={256} />
+            </ItemMedia>
+            <ItemContent className="min-w-0">
+              <ItemTitle className="line-clamp-none text-[15px]">
+                {title}
+              </ItemTitle>
+              <ItemDescription className="line-clamp-none text-[14px]">
+                {text}
+              </ItemDescription>
+            </ItemContent>
+          </Item>
+        ))}
+      </ItemGroup>
+    </div>
   );
 }

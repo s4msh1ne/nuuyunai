@@ -5,6 +5,7 @@ import {
   IconDroplet,
   IconSearch,
 } from "@tabler/icons-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useProvinceMapNavigation } from "@/components/province-map-navigation";
@@ -25,6 +26,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { arsenicLevelColors } from "@/lib/arsenic-map";
 import {
   formatMeasurement,
   formatMeasurementPeriod,
@@ -40,134 +42,51 @@ const provinceGroups = [
   { id: "risk", label: levels.risk.label },
   { id: "threshold", label: levels.threshold.label },
   { id: "safe", label: levels.safe.label },
-  { id: "unquantified", label: "มีผลตรวจแบบ ND หรือขีดจำกัดการรายงาน" },
-  { id: "unknown", label: "ไม่มีผลตรวจน้ำผิวดินในชุดนี้" },
+  { id: "unquantified", label: "ไม่มีค่าที่วัดเป็นตัวเลข" },
 ] as const;
-const provinceGroupColors = {
-  danger: "var(--destructive)",
-  risk: "var(--color-yellow-500)",
-  threshold: "#85beca",
-  safe: "var(--primary)",
-  unquantified:
-    "color-mix(in srgb, var(--muted-foreground) 18%, var(--background))",
-  unknown: "color-mix(in srgb, var(--muted-foreground) 18%, var(--background))",
-} as const;
-type ProvinceGroupId = keyof typeof provinceGroupColors;
+type ProvinceGroupId = (typeof provinceGroups)[number]["id"];
 
 const provinces = mapProvinces
   .map(({ code, name }) => {
-    const data = measurementsByProvince.get(code);
-    const group: ProvinceGroupId = data?.peak
-      ? getLevel(data.peak.value)
-      : data
-        ? "unquantified"
-        : "unknown";
-    return { code, name, group, hasNews: getAreaNews(code).length > 0 };
+    const peak = measurementsByProvince.get(code)?.peak;
+    const group: ProvinceGroupId = peak ? getLevel(peak.value) : "unquantified";
+    return { code, name, group, newsCount: getAreaNews(code).length };
   })
   .sort((a, b) => a.name.localeCompare(b.name, "th"));
 
 function ProvinceRow({
   province,
-  levelLabel,
   onOpen,
 }: {
   province: (typeof provinces)[number];
   levelLabel?: string;
   onOpen: (code: string) => void;
 }) {
-  const neutral =
-    province.group === "unquantified" || province.group === "unknown";
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        aria-description={
-          provinceGroups.find(({ id }) => id === province.group)?.label
-        }
-        aria-haspopup="dialog"
-        className="min-h-10 py-2 pr-12 font-medium text-base"
+        className="h-10 font-medium text-base"
         onClick={() => onOpen(province.code)}
       >
-        <span
-          aria-hidden="true"
-          className={`size-2.5 shrink-0 rounded-full ${neutral ? "border border-muted-foreground/40" : ""}`}
-          style={{ backgroundColor: provinceGroupColors[province.group] }}
-        />
-        <span className="flex min-w-0 flex-col">
-          <span>{province.name}</span>
-          {levelLabel && (
-            <span className="text-muted-foreground text-xs">{levelLabel}</span>
-          )}
-        </span>
+        {province.group !== "unquantified" && (
+          <span
+            className="relative mr-1 size-1.5 shrink-0"
+            style={{ color: arsenicLevelColors[province.group] }}
+          >
+            <span className="absolute inset-0 animate-ping rounded-full bg-current motion-reduce:animate-none" />
+            <span className="absolute inset-0 rounded-full bg-current" />
+          </span>
+        )}
+
+        {province.name}
       </SidebarMenuButton>
-      {province.hasNews && (
+
+      {province.newsCount > 0 && (
         <SidebarMenuBadge className="h-7 text-muted-foreground">
-          มีข่าว
+          {province.newsCount}
         </SidebarMenuBadge>
       )}
     </SidebarMenuItem>
-  );
-}
-
-function LocalWaterSummary({
-  openDetails,
-}: {
-  openDetails: (code: string) => void;
-}) {
-  const { location, locateProvince } = useProvinceMapNavigation();
-  const code = location.status === "found" ? location.code : undefined;
-  const province = provinces.find((item) => item.code === code);
-  const data = code ? measurementsByProvince.get(code) : undefined;
-  const peak = data?.peak;
-  const loading = location.status === "loading";
-
-  return (
-    <Item className="bg-card text-card-foreground" size="sm" variant="outline">
-      <ItemContent className="min-w-0 gap-2">
-        <ItemTitle>ข้อมูลน้ำในพื้นที่ของคุณ</ItemTitle>
-        <div
-          aria-live="polite"
-          className="text-muted-foreground text-xs leading-relaxed"
-        >
-          {province ? (
-            <>
-              <p className="font-semibold text-foreground text-sm">
-                {province.name}
-              </p>
-              {peak ? (
-                <p>
-                  เคยวัดได้สูงสุด {formatMeasurement(peak)} ·{" "}
-                  {formatMeasurementPeriod(peak)}
-                </p>
-              ) : (
-                <p>{data ? "ไม่มีค่าที่วัดเป็นตัวเลขในชุดนี้" : "ไม่มีผลตรวจในชุดข้อมูลนี้"}</p>
-              )}
-            </>
-          ) : (
-            <p>
-              {location.status === "error"
-                ? location.message
-                : loading
-                  ? "กำลังค้นหาจังหวัดของคุณ…"
-                  : "ใช้ตำแหน่งหรือเลือกจังหวัดเพื่อดูผลตรวจและวิธีใช้น้ำ"}
-            </p>
-          )}
-        </div>
-        {code ? (
-          <Button onClick={() => openDetails(code)} variant="outline">
-            ดูผลตรวจและวิธีใช้น้ำ
-          </Button>
-        ) : (
-          <Button
-            disabled={loading}
-            onClick={() => locateProvince()}
-            variant="outline"
-          >
-            <IconCurrentLocation aria-hidden="true" />
-            {location.status === "error" ? "ลองอีกครั้ง" : "ใช้ตำแหน่งของฉัน"}
-          </Button>
-        )}
-      </ItemContent>
-    </Item>
   );
 }
 
@@ -188,16 +107,22 @@ export default function AppSidebar() {
   }
 
   return (
-    <Sidebar variant="floating">
+    <Sidebar collapsible="offcanvas" variant="inset">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               className="data-[slot=sidebar-menu-button]:p-1.5!"
               render={
-                <Link href="/">
-                  <IconDroplet className="size-5!" />
-                  <span className="font-semibold text-base">NuuYuNai</span>
+                <Link className="font-semibold text-base" href="/">
+                  <Image
+                    alt=""
+                    className="size-5"
+                    height={20}
+                    src="/nuujang-icon.png"
+                    width={20}
+                  />
+                  NuuYuNai
                 </Link>
               }
             />
@@ -223,15 +148,7 @@ export default function AppSidebar() {
       <SidebarContent className="scroll-fade">
         {yourProvince && (
           <SidebarGroup>
-            <SidebarGroupLabel className="gap-2">
-              <IconCurrentLocation aria-hidden="true" className="size-4" />
-              <span
-                aria-hidden="true"
-                className={`size-2.5 shrink-0 rounded-full ${yourProvince.group === "unknown" || yourProvince.group === "unquantified" ? "border border-muted-foreground/40" : ""}`}
-                style={{
-                  backgroundColor: provinceGroupColors[yourProvince.group],
-                }}
-              />
+            <SidebarGroupLabel>
               จังหวัดของคุณ
             </SidebarGroupLabel>
             <SidebarGroupContent>
@@ -259,19 +176,7 @@ export default function AppSidebar() {
 
           return (
             <SidebarGroup key={id}>
-              <SidebarGroupLabel className="gap-2">
-                <span
-                  aria-hidden="true"
-                  className={`size-2.5 shrink-0 rounded-full ${id === "unknown" || id === "unquantified" ? "border border-muted-foreground/40" : ""}`}
-                  style={{
-                    backgroundColor:
-                      provinceGroupColors[
-                        id as keyof typeof provinceGroupColors
-                      ],
-                  }}
-                />
-                {label}
-              </SidebarGroupLabel>
+              <SidebarGroupLabel>{label}</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {group.map((province) => (
@@ -287,9 +192,9 @@ export default function AppSidebar() {
           );
         })}
       </SidebarContent>
-      <SidebarFooter>
+      {/* <SidebarFooter>
         <LocalWaterSummary openDetails={openDetails} />
-      </SidebarFooter>
+      </SidebarFooter> */}
     </Sidebar>
   );
 }

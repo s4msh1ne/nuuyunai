@@ -1,17 +1,23 @@
 """Build compact map datasets from the parliamentary subcommittee data.
 
-Run from any directory with:
+Install Shapely 2.1 or later, then run from any directory with:
 
     python scripts/build-site-data.py
+
+To regenerate only the province and district SVG geometry:
+
+    python scripts/build-site-data.py --boundaries-only
 """
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import math
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
+from itertools import pairwise
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -20,6 +26,7 @@ PEOPLE = ROOT / "backend" / "data" / "peoples_party"
 CACHE = ROOT / "backend" / "data" / ".cache"
 OUTPUT = ROOT / "public" / "map-data"
 PROVINCES = ROOT / "lib" / "thailand-provinces.json"
+PROVINCE_BORDERS = ROOT / "lib" / "thailand-province-borders.json"
 PROVINCE_BOUNDARIES = ROOT / "public" / "thailand-province-boundaries.geojson"
 ARSENIC = ROOT / "lib" / "thailand-arsenic-measurements.json"
 STATION_REGISTRY = ROOT / "backend" / "data" / "station_registry.csv"
@@ -28,9 +35,26 @@ BOUNDARIES_URL = (
     "https://github.com/GeoThai/boundaries/releases/download/"
     "v2026.10.23/boundaries.topojson"
 )
-COUNTRIES_URL = (
+NATURAL_EARTH_URL = (
     "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/"
-    "v5.1.2/geojson/ne_10m_admin_0_countries.geojson"
+    "v5.1.2/geojson/"
+)
+OSM_URL = "https://api.openstreetmap.org/api/0.6/"
+CONTEXT_BOUNDS = (78, -2, 122, 35)
+RIVER_BOUNDS = (94, 8, 109, 25)
+# For rivers without a waterway relation, list the main channel ways directly.
+BORDER_RIVERS = (
+    ("kok", "แม่น้ำกก", (381206652, 489622166, 1374505145, 40191691, 711290027)),
+    (
+        "sai", "แม่น้ำสาย",
+        (1090278540, 40188729, 1119096971, 1114783444, 1112618020, 1112618019),
+    ),
+    ("ruak", "แม่น้ำรวก", 227985),
+    ("mekong", "แม่น้ำโขง", 215354),
+    ("salween", "แม่น้ำสาละวิน", 215411),
+    ("sam-laep", "แม่น้ำสามแลบ", (324621958,)),
+    ("moei", "แม่น้ำเมย", 228039),
+    ("kraburi", "แม่น้ำกระบุรี", 19270775),
 )
 
 MAP_X = (38.99711890882518, -0.01535891740650186, -3638.1498469201674)
@@ -63,6 +87,16 @@ RIVER_BASINS = {
     "water_khongne": "khongne",
     "sediment_north": "north",
     "sediment_salween": "salween",
+}
+
+# Full names from the Pollution Control Department report, 22–26 September 2025.
+RIVER_NAME_CORRECTIONS = {
+    "KK02 · สะพานมิตรภาพแม่นาวาง-ท่าตอน ต.ท่าตอน อ.แม่อา": (
+        "สะพานมิตรภาพแม่นาวาง-ท่าตอน ต.ท่าตอน อ.แม่อาย"
+    ),
+    "KK03 · สะพานสองดินแดนบ้านแม่สลัก บ้านใหม่หมอกจ๋าม ต": (
+        "สะพานสองดินแดนบ้านแม่สลัก บ้านใหม่หมอกจ๋าม ต.ท่าตอน อ.แม่อาย"
+    ),
 }
 
 
@@ -211,6 +245,8 @@ def province_from_district(source_name: str, district_lookup) -> str | None:
 
 
 def cleaned_station_name(source_name: str, max_name_length: int) -> str:
+    if source_name in RIVER_NAME_CORRECTIONS:
+        return RIVER_NAME_CORRECTIONS[source_name]
     value = source_name
     if len(value) == max_name_length and " " in value:
         value = value.rsplit(" ", 1)[0] + "…"
@@ -256,7 +292,7 @@ def clean_value_string(value) -> str:
     return raw
 
 
-def clip_ring(ring, bounds=(78, -2, 122, 35)):
+def clip_ring(ring, bounds=CONTEXT_BOUNDS):
     min_x, min_y, max_x, max_y = bounds
     points = [tuple(point[:2]) for point in ring]
     if len(points) > 1 and points[0] == points[-1]:
@@ -391,14 +427,6 @@ def join_arc_refs(references, arcs):
         segment = arc_points(reference, arcs)
         points.extend(segment if not points else segment[1:])
     return points
-
-
-def polygon_arc_rings(geometry):
-    if geometry["type"] == "Polygon":
-        yield from geometry["arcs"]
-    else:
-        for polygon in geometry["arcs"]:
-            yield from polygon
 
 
 def geometry_polygons(geometry, arcs):
@@ -601,14 +629,79 @@ def build_mines(points):
     return result
 
 
-def build_context(countries_path, geo):
-    source = read_json(countries_path)
+def line_bounds_overlap(points, bounds):
+    min_x, min_y, max_x, max_y = bounds
+    return (
+        min(x for x, _ in points) <= max_x
+        and max(x for x, _ in points) >= min_x
+        and min(y for _, y in points) <= max_y
+        and max(y for _, y in points) >= min_y
+    )
+
+
+def osm_elements(kind, osm_id):
+    filename = f"osm-{kind}-{osm_id}.json"
+    path = download_if_missing(filename, f"{OSM_URL}{kind}/{osm_id}/full.json")
+    return read_json(path)["elements"]
+
+
+def osm_river_ways(source):
+    if isinstance(source, int):
+        elements = osm_elements("relation", source)
+        relation = next(
+            row for row in elements if row["type"] == "relation" and row["id"] == source
+        )
+        way_ids = {
+            row["ref"]
+            for row in relation["members"]
+            if row["type"] == "way" and row["role"] in ("main_stream", "")
+        }
+    else:
+        way_ids = set(source)
+        elements = [row for osm_id in source for row in osm_elements("way", osm_id)]
+
+    nodes = {
+        row["id"]: (row["lon"], row["lat"])
+        for row in elements
+        if row["type"] == "node"
+    }
+    for row in elements:
+        if row["type"] == "way" and row["id"] in way_ids:
+            points = [nodes[node_id] for node_id in row["nodes"]]
+            if line_bounds_overlap(points, RIVER_BOUNDS):
+                yield points
+
+
+def join_river_ways(ways):
+    starts = defaultdict(list)
+    ends = Counter(way[-1] for way in ways)
+    for index, way in enumerate(ways):
+        starts[way[0]].append(index)
+
+    # Start at the source or at a junction, then follow connected ways downstream.
+    order = sorted(range(len(ways)), key=lambda index: ends[ways[index][0]] == 1)
+    used = set()
+    for index in order:
+        if index in used:
+            continue
+        line = list(ways[index])
+        used.add(index)
+        while ends[line[-1]] == 1 and len(starts[line[-1]]) == 1:
+            next_index = starts[line[-1]][0]
+            if next_index in used:
+                break
+            line.extend(ways[next_index][1:])
+            used.add(next_index)
+        yield line
+
+
+def build_context(countries_path, borders_path):
     countries = []
-    for feature in source["features"]:
+    thailand_land = ""
+    for feature in read_json(countries_path)["features"]:
         properties = feature.get("properties", {})
         english_name = properties.get("NAME", "")
-        if english_name == "Thailand" or properties.get("ADMIN") == "Thailand":
-            continue
+        thailand = properties.get("ADM0_A3") == "THA"
         geometry = feature.get("geometry")
         if not geometry:
             continue
@@ -629,14 +722,16 @@ def build_context(countries_path, geo):
                 if len(projected) >= 3:
                     paths.append(ring_path(projected, close=True))
                     projected_rings.append(projected)
-            if projected_rings:
+            if projected_rings and not thailand:
                 labels.append(
                     (
                         ring_area_centroid(projected_rings[0])[0],
                         polygon_label_and_size(projected_rings)[0],
                     )
                 )
-        if paths:
+        if thailand:
+            thailand_land = "".join(paths)
+        elif paths:
             countries.append(
                 {
                     "name": COUNTRY_NAMES.get(english_name, english_name),
@@ -645,20 +740,41 @@ def build_context(countries_path, geo):
                 }
             )
 
+    thailand_borders = []
+    neighbor_borders = []
+    for feature in read_json(borders_path)["features"]:
+        props = feature["properties"]
+        paths = (
+            thailand_borders
+            if "THA" in (props["ADM0_A3_L"], props["ADM0_A3_R"])
+            else neighbor_borders
+        )
+        geometry = feature["geometry"]
+        coordinates = geometry["coordinates"]
+        lines = [coordinates] if geometry["type"] == "LineString" else coordinates
+        for line in lines:
+            if line_bounds_overlap(line, CONTEXT_BOUNDS):
+                projected = simplify_line([project(*point) for point in line], 0.15)
+                paths.append(ring_path(projected))
+
     rivers = []
-    for river_id, river in geo["rivers"].items():
-        points = [
-            project(*source_to_lonlat(x, y)) for x, y in river.get("pts", [])
+    for river_id, name, source in BORDER_RIVERS:
+        lines = join_river_ways(list(osm_river_ways(source)))
+        paths = [
+            ring_path(simplify_line([project(*point) for point in line], 0.035))
+            for line in lines
         ]
-        if len(points) >= 2:
-            rivers.append(
-                {
-                    "id": river_id,
-                    "name": river["th"],
-                    "path": ring_path(points),
-                }
-            )
-    return {"countries": countries, "rivers": rivers}
+        if not paths:
+            raise ValueError(f"Missing OpenStreetMap geometry for {river_id}")
+        rivers.append({"id": river_id, "name": name, "path": "".join(paths)})
+
+    return {
+        "countries": countries,
+        "thailandLand": thailand_land,
+        "thailandBorder": "".join(thailand_borders),
+        "neighborBorders": "".join(neighbor_borders),
+        "rivers": rivers,
+    }
 
 
 def build_people(source, province_codes):
@@ -779,49 +895,96 @@ def build_mineral_trade(source):
     return {"nodes": nodes, "records": records}
 
 
-def build_districts(topology, province_lookup):
-    arcs = topo_decode_arcs(topology)
+def build_administrative_paths(topology, province_lookup):
+    from shapely import (
+        coverage_is_valid,
+        coverage_simplify,
+        coverage_union_all,
+        transform,
+    )
+    from shapely.geometry import MultiPolygon, Polygon
+    from shapely.ops import linemerge
+
+    arcs = [[project(*point) for point in arc] for arc in topo_decode_arcs(topology)]
     geometries = topology["objects"]["districts"]["geometries"]
-    arc_users = defaultdict(lambda: defaultdict(set))
-    for geometry in geometries:
-        props = geometry["properties"]
-        province_code = str(props["province_code"])
-        district_code = str(props["code"])
-        for ring in polygon_arc_rings(geometry):
-            for reference in set(ring):
-                arc_id = ~reference if reference < 0 else reference
-                arc_users[arc_id][province_code].add(district_code)
+    projected = [list(geometry_polygons(geometry, arcs)) for geometry in geometries]
+    shapes = [
+        MultiPolygon([Polygon(rings[0], rings[1:]) for rings in polygons])
+        for polygons in projected
+    ]
+    if not all(shape.is_valid for shape in shapes) or not coverage_is_valid(shapes):
+        raise ValueError("District source polygons do not form a valid coverage")
 
-    internal_by_province = defaultdict(list)
-    for arc_id, province_users in arc_users.items():
-        districts = [
-            (province, district)
-            for province, codes in province_users.items()
-            for district in codes
-        ]
-        if len(districts) == 2 and districts[0][0] == districts[1][0]:
-            internal_by_province[districts[0][0]].append(arc_id)
+    # Simplify neighboring districts together so both sides keep the same edge.
+    # Dissolving districts gives the province boundaries exactly the same junctions.
+    shapes = transform(coverage_simplify(shapes, 0.10), lambda coords: coords.round(3))
+    if not all(shape.is_valid for shape in shapes) or not coverage_is_valid(shapes):
+        raise ValueError("Simplified district polygons do not form a valid coverage")
 
-    borders = []
-    for province_code in sorted(internal_by_province):
-        paths = []
-        for arc_id in sorted(internal_by_province[province_code]):
-            points = [project(*point) for point in arcs[arc_id]]
-            simplified = simplify_line(points, 0.03)
-            if len(simplified) >= 2:
-                paths.append(ring_path(simplified))
-        if paths:
-            borders.append(
-                {"provinceCode": province_code, "path": "".join(paths)}
-            )
+    def polygon_rings(shape):
+        for polygon in shape.geoms if shape.geom_type == "MultiPolygon" else [shape]:
+            yield polygon.exterior
+            yield from polygon.interiors
+
+    def path(points, close=False):
+        coords = " ".join(
+            ",".join(f"{value:.3f}".rstrip("0").rstrip(".") for value in point)
+            for point in points
+        )
+        return f"M{coords}" + ("Z" if close else "")
+
+    def border_path(segments):
+        merged = linemerge(sorted(segments))
+        lines = [merged] if merged.geom_type == "LineString" else merged.geoms
+        return "".join(path(line.coords) for line in lines)
+
+    by_province = defaultdict(list)
+    segment_users = defaultdict(list)
+    for geometry, shape in zip(geometries, shapes, strict=True):
+        code = str(geometry["properties"]["province_code"])
+        by_province[code].append(shape)
+        for ring in polygon_rings(shape):
+            for start, end in pairwise(ring.coords):
+                if start != end:
+                    segment_users[tuple(sorted((start, end)))].append(code)
+
+    if set(by_province) != set(province_lookup):
+        raise ValueError("District topology and map use different province codes")
+    province_shapes = {
+        code: coverage_union_all(parts) for code, parts in by_province.items()
+    }
+    if not all(
+        shape.is_valid for shape in province_shapes.values()
+    ) or not coverage_is_valid(list(province_shapes.values())):
+        raise ValueError("Province polygons do not form a valid coverage")
+
+    province_paths = [
+        {
+            **province,
+            "path": "".join(
+                path(list(ring.coords)[:-1], close=True)
+                for ring in polygon_rings(province_shapes[code])
+            ),
+        }
+        for code, province in province_lookup.items()
+    ]
+    shared = []
+    internal = defaultdict(list)
+    for segment, users in segment_users.items():
+        if len(users) == 2:
+            first, second = users
+            if first == second:
+                internal[first].append(segment)
+            else:
+                shared.append(segment)
+    borders = [
+        {"provinceCode": code, "path": border_path(internal[code])}
+        for code in sorted(internal)
+    ]
 
     districts = []
-    for geometry in geometries:
+    for geometry, projected_polygons in zip(geometries, projected, strict=True):
         props = geometry["properties"]
-        projected_polygons = [
-            [[project(*point) for point in ring] for ring in rings]
-            for rings in geometry_polygons(geometry, arcs)
-        ]
         candidates = [
             (polygon_area_centroid(rings)[0], rings)
             for rings in projected_polygons
@@ -841,14 +1004,32 @@ def build_districts(topology, province_lookup):
                 "size": size,
             }
         )
-    borders.sort(key=lambda row: row["provinceCode"])
     districts.sort(key=lambda row: row["code"])
+    if len(districts) != len(geometries):
+        raise ValueError("Some districts are missing label coordinates")
     missing = sorted(
         (code, province["name"])
         for code, province in province_lookup.items()
-        if code not in internal_by_province
+        if code not in internal
     )
-    return {"borders": borders, "districts": districts}, missing
+    return (
+        province_paths,
+        border_path(shared),
+        {"borders": borders, "districts": districts},
+        missing,
+    )
+
+
+def write_province_paths(provinces, borders):
+    records = [
+        json.dumps(row, ensure_ascii=False, separators=(",", ":")) for row in provinces
+    ]
+    PROVINCES.write_text(
+        "[\n  " + ",\n  ".join(records) + "\n]\n", encoding="utf-8", newline="\n"
+    )
+    PROVINCE_BORDERS.write_text(
+        json.dumps(borders) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 def build_arsenic_stations(measurements, registry):
@@ -882,15 +1063,27 @@ def build_arsenic_stations(measurements, registry):
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--boundaries-only", action="store_true")
+    args = parser.parse_args()
+
     provinces = read_json(PROVINCES)
     province_codes = {row["name"]: row["code"] for row in provinces}
     province_lookup = {row["code"]: row for row in provinces}
+    topology = read_json(download_if_missing("boundaries.topojson", BOUNDARIES_URL))
+    province_paths, province_borders, districts, provinces_without_borders = (
+        build_administrative_paths(topology, province_lookup)
+    )
+    if args.boundaries_only:
+        write_province_paths(province_paths, province_borders)
+        write_json("districts.json", districts)
+        return
+
     province_boundaries = read_json(PROVINCE_BOUNDARIES)
     people_files = {
         name: PEOPLE / name
         for name in (
             "monitor.json",
-            "geo.json",
             "arsp.json",
             "agri.json",
             "agrisoil.json",
@@ -898,8 +1091,6 @@ def main() -> None:
         )
     }
     monitor = read_json(people_files["monitor.json"])["points"]
-    geo = read_json(people_files["geo.json"])
-    topology = read_json(download_if_missing("boundaries.topojson", BOUNDARIES_URL))
     district_lookup = defaultdict(set)
     for geometry in topology["objects"]["districts"]["geometries"]:
         properties = geometry["properties"]
@@ -915,14 +1106,18 @@ def main() -> None:
     )
     assert not null_station_ids, f"River stations without province: {null_station_ids}"
     mines = build_mines(monitor)
-    context = build_context(download_if_missing("ne_10m_admin_0_countries.geojson", COUNTRIES_URL), geo)
+    countries = "ne_10m_admin_0_countries.geojson"
+    borders = "ne_10m_admin_0_boundary_lines_land.geojson"
+    context = build_context(
+        download_if_missing(countries, NATURAL_EARTH_URL + countries),
+        download_if_missing(borders, NATURAL_EARTH_URL + borders),
+    )
     people = build_people(read_json(people_files["arsp.json"]), province_codes)
     produce = build_produce(read_json(people_files["agri.json"]), province_codes)
     soil_rice = build_soil_rice(
         read_json(people_files["agrisoil.json"]), province_boundaries
     )
     mineral_trade = build_mineral_trade(read_json(people_files["mineral.json"]))
-    districts, provinces_without_borders = build_districts(topology, province_lookup)
 
     with STATION_REGISTRY.open(encoding="utf-8-sig", newline="") as handle:
         registry = list(csv.DictReader(handle))
@@ -943,6 +1138,7 @@ def main() -> None:
         "districts.json": districts,
         "arsenic-stations.json": arsenic_stations,
     }
+    write_province_paths(province_paths, province_borders)
     for name, data in outputs.items():
         write_json(name, data)
 

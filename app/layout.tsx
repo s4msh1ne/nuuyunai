@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { Figtree, Geist_Mono, IBM_Plex_Sans_Thai } from "next/font/google";
 import "./globals.css";
 import AppSidebar from "@/components/app-sidebar";
-import { ArsenicAlertsProvider } from "@/components/arsenic-alerts";
+import { ArsenicAlertsProvider } from "@/components/dialogs";
+import { MapPresetProvider } from "@/components/map-presets";
 import { ProvinceMapNavigationProvider } from "@/components/province-map-navigation";
-import {
-  SidebarInset,
-  SidebarProvider,
-} from "@/components/ui/sidebar";
+import { SiteHeader } from "@/components/site-header";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 
 const ibm = IBM_Plex_Sans_Thai({
@@ -22,18 +21,24 @@ const fontMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "แผนที่สารหนูในแหล่งน้ำ | HERENUU",
+  title: "NuuYuNai",
   description: "สำรวจข่าวและผลตรวจสารหนูในแหล่งน้ำจากแผนที่ประเทศไทยทั้ง 77 จังหวัด",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      className={cn(fontMono.variable, figtree.variable, ibm.variable)}
+      className={cn(
+        "overscroll-none",
+        fontMono.variable,
+        figtree.variable,
+        ibm.variable,
+      )}
       lang="th"
     >
-      <body className="flex min-h-full flex-col">
+      <body className="flex h-dvh flex-col overflow-hidden">
         <SidebarProvider
+          className="min-h-0 flex-1"
           style={
             {
               "--sidebar-width": "calc(var(--spacing) * 72)",
@@ -44,7 +49,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ProvinceMapNavigationProvider>
             <ArsenicAlertsProvider>
               <AppSidebar />
-              <SidebarInset>{children}</SidebarInset>
+              <SidebarInset className="min-h-0 min-w-0 overflow-hidden">
+                <MapPresetProvider>
+                  <SiteHeader />
+                  {children}
+                </MapPresetProvider>
+              </SidebarInset>
             </ArsenicAlertsProvider>
           </ProvinceMapNavigationProvider>
         </SidebarProvider>

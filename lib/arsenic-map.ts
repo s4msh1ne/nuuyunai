@@ -1,14 +1,8 @@
-import { arsenicStandard, getLevel } from "@/lib/arsenic-measurements";
+import type { Level } from "@/lib/arsenic-measurements";
 
-export function getMapStrength(value: number) {
-  switch (getLevel(value)) {
-    case "safe":
-      return (value / arsenicStandard) * 100;
-    case "threshold":
-      return 100;
-    case "risk":
-      return (Math.log(value / arsenicStandard) / Math.log(50)) * 100;
-    case "danger":
-      return (1 - (arsenicStandard * 50) / value) * 100;
-  }
-}
+export const arsenicLevelColors = {
+  danger: "var(--destructive)",
+  risk: "var(--color-yellow-500)",
+  threshold: "var(--primary)",
+  safe: "var(--color-emerald-500)",
+} satisfies Record<Level, string>;

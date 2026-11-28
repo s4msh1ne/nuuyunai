@@ -19,13 +19,13 @@ export function getLevel(value: number): Level {
 }
 
 const monthFormat = new Intl.DateTimeFormat("th-TH", {
-  month: "short",
+  month: "long",
   year: "numeric",
   timeZone: "UTC",
 });
 const dateFormat = new Intl.DateTimeFormat("th-TH", {
   day: "numeric",
-  month: "short",
+  month: "long",
   year: "numeric",
   timeZone: "UTC",
 });
@@ -60,6 +60,29 @@ export type ProvinceMeasurements = {
 
 export const measurementsByProvince = new Map<string, ProvinceMeasurements>();
 
+function addMeasurement(summary: ProvinceMeasurements, entry: Measurement) {
+  summary.entries.push(entry);
+  const { value } = entry;
+  if (value === null) return;
+  summary.quantifiedCount++;
+  if (value > arsenicStandard) summary.aboveStandard++;
+  if (!summary.peak || value > summary.peak.value) {
+    summary.peak = { ...entry, value };
+  }
+}
+
+export function summarizeMeasurements(
+  entries: Measurement[],
+): ProvinceMeasurements {
+  const summary: ProvinceMeasurements = {
+    entries: [],
+    aboveStandard: 0,
+    quantifiedCount: 0,
+  };
+  for (const entry of entries) addMeasurement(summary, entry);
+  return summary;
+}
+
 // Sort ranges by their last month. Only exact readings determine map colors.
 for (const entry of [...measurements].sort(
   (a, b) =>
@@ -72,14 +95,7 @@ for (const entry of [...measurements].sort(
     province = { entries: [], aboveStandard: 0, quantifiedCount: 0 };
     measurementsByProvince.set(entry.provinceCode, province);
   }
-  province.entries.push(entry);
-  const { value } = entry;
-  if (value === null) continue;
-  province.quantifiedCount++;
-  if (value > arsenicStandard) province.aboveStandard++;
-  if (!province.peak || value > province.peak.value) {
-    province.peak = { ...entry, value };
-  }
+  addMeasurement(province, entry);
 }
 
 export function formatMeasurement({ value, limit, qualifier }: Measurement) {
@@ -100,5 +116,5 @@ export function getStationLabel({
       : undefined;
   return [station, district && `อ.${district}`, relocation]
     .filter(Boolean)
-    .join(" · ");
+    .join(" ");
 }

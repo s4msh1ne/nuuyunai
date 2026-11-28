@@ -1,6 +1,18 @@
 "use client";
 
 import {
+  IconArrowUp,
+  IconCalendar,
+  IconChartPie,
+  IconChevronRight,
+  IconDroplet,
+  IconEmpathize,
+  IconFlask,
+  IconLayersIntersect,
+  IconPlant,
+} from "@tabler/icons-react";
+import { Fragment } from "react";
+import {
   Bar,
   BarChart,
   CartesianGrid,
@@ -10,6 +22,12 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -23,11 +41,15 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import {
   Item,
+  ItemActions,
   ItemContent,
   ItemDescription,
   ItemGroup,
+  ItemMedia,
+  ItemSeparator,
   ItemTitle,
 } from "@/components/ui/item";
 import {
@@ -40,6 +62,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { WaterUseGuide } from "@/components/water-use-guide";
+import { formatMeasurementPeriod } from "@/lib/arsenic-measurements";
 import {
   type MapParameter,
   type Mine,
@@ -49,7 +72,7 @@ import {
   useMapData,
 } from "@/lib/map-data";
 import { getMineLabels } from "@/lib/map-layer-labels";
-import mapProvinces from "@/lib/thailand-provinces.json";
+import { cn } from "@/lib/utils";
 
 const arsenicChartConfig = {
   value: { label: "สารหนู", color: "var(--primary)" },
@@ -70,25 +93,70 @@ const formatTradeValue = (value: number) =>
 const formatTradeWeight = (weight: number) =>
   `${(weight / 1000).toLocaleString("th-TH", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ตัน`;
 
-function ParamItems({ params }: { params: MapParameter[] }) {
+function parameterStatus({ exceed, nd, num, std }: MapParameter) {
+  if (exceed) return { label: "เกินเกณฑ์" };
+  if (!nd && num === std) {
+    return { label: "เท่ากับเกณฑ์", className: "bg-blue-50 text-blue-700" };
+  }
+  return { label: "ไม่เกินเกณฑ์" };
+}
+
+function ParamItems({
+  params,
+  grouped = false,
+}: {
+  params: MapParameter[];
+  grouped?: boolean;
+}) {
   return (
-    <ItemGroup>
-      {params.map((param) => (
-        <Item key={param.name} size="sm" variant="outline">
-          <ItemContent>
-            <ItemTitle>
-              {param.name} ·{" "}
-              {param.nd ? "ตรวจไม่พบ (ND)" : `${param.value} ${param.unit}`}
-            </ItemTitle>
-            <ItemDescription>
-              เกณฑ์ {param.std} {param.unit}
-            </ItemDescription>
-          </ItemContent>
-          <Badge variant={param.exceed ? "destructive" : "secondary"}>
-            {param.exceed ? "เกินเกณฑ์" : "ไม่เกินเกณฑ์"}
-          </Badge>
-        </Item>
-      ))}
+    <ItemGroup
+      className={
+        grouped
+          ? "gap-0 overflow-hidden rounded-2xl border bg-muted/50"
+          : undefined
+      }
+    >
+      {params.map((param, index) => {
+        const result = param.nd
+          ? "ตรวจไม่พบ (ND)"
+          : `${param.value} ${param.unit}`;
+        const status = parameterStatus(param);
+        return (
+          <Fragment key={param.name}>
+            <Item
+              className={grouped ? "rounded-none border-0" : undefined}
+              role="listitem"
+              size={grouped ? "default" : "sm"}
+              variant={grouped ? "default" : "outline"}
+            >
+              <ItemContent className="min-w-0">
+                <ItemTitle>
+                  {grouped ? param.name : `${param.name} · ${result}`}
+                </ItemTitle>
+                <ItemDescription>
+                  เกณฑ์ {param.std} {param.unit}
+                </ItemDescription>
+              </ItemContent>
+              <ItemContent className="items-end text-right">
+                {grouped && (
+                  <ItemTitle className="font-medium text-base tabular-nums">
+                    {result}
+                  </ItemTitle>
+                )}
+                <Badge
+                  className={status.className}
+                  variant={param.exceed ? "destructive" : "secondary"}
+                >
+                  {status.label}
+                </Badge>
+              </ItemContent>
+            </Item>
+            {grouped && index < params.length - 1 && (
+              <ItemSeparator aria-hidden="true" className="my-0" />
+            )}
+          </Fragment>
+        );
+      })}
     </ItemGroup>
   );
 }
@@ -98,7 +166,14 @@ function ArsenicChart({ rounds }: { rounds: RiverStation["water"] }) {
     const arsenic = round.params.find((param) => param.name === "สารหนู");
     return arsenic?.num === null || !arsenic
       ? []
-      : [{ label: round.label, value: arsenic.num, std: arsenic.std }];
+      : [
+          {
+            label: round.label,
+            value: arsenic.num,
+            std: arsenic.std,
+            unit: arsenic.unit,
+          },
+        ];
   });
   if (!data.length) return null;
   const maxValue = Math.max(...data.map(({ value }) => value), data[0].std);
@@ -122,34 +197,60 @@ function ArsenicChart({ rounds }: { rounds: RiverStation["water"] }) {
     (_, index) => Number((index * step).toPrecision(12)),
   );
   return (
-    <ChartContainer className="h-52 w-full" config={arsenicChartConfig}>
-      <LineChart data={data} margin={{ left: 4, right: 10, top: 10 }}>
-        <CartesianGrid vertical={false} />
-        <XAxis axisLine={false} dataKey="label" tickLine={false} />
-        <YAxis
-          axisLine={false}
-          domain={[0, domainMax]}
-          tickLine={false}
-          ticks={ticks}
-          width={48}
-        />
-        <ChartTooltip content={<ChartTooltipContent />} />
-        <ReferenceLine
-          ifOverflow="extendDomain"
-          stroke="var(--destructive)"
-          strokeDasharray="4 4"
-          y={data[0].std}
-        />
-        <Line dataKey="value" dot stroke="var(--color-value)" type="monotone" />
-      </LineChart>
-    </ChartContainer>
+    <section className="grid min-w-0 gap-4">
+      <h2 className="font-medium text-base">กราฟผลตรวจสารหนูย้อนหลัง</h2>
+      <ChartContainer
+        className="aspect-auto h-52 w-full"
+        config={arsenicChartConfig}
+      >
+        <LineChart
+          accessibilityLayer
+          data={data}
+          margin={{ left: 4, right: 10, top: 10 }}
+        >
+          <CartesianGrid vertical={false} />
+          <XAxis axisLine={false} dataKey="label" tickLine={false} />
+          <YAxis
+            axisLine={false}
+            domain={[0, domainMax]}
+            tickLine={false}
+            ticks={ticks}
+            width={48}
+          />
+          <ChartTooltip
+            content={
+              <ChartTooltipContent
+                indicator="line"
+                labelFormatter={(month) =>
+                  formatMeasurementPeriod({
+                    period: String(month),
+                    round: null,
+                  })
+                }
+                valueFormatter={(value) => `${value} ${data[0].unit}`}
+              />
+            }
+          />
+          <ReferenceLine
+            ifOverflow="extendDomain"
+            stroke="var(--destructive)"
+            strokeDasharray="4 4"
+            y={data[0].std}
+          />
+          <Line
+            dataKey="value"
+            dot
+            isAnimationActive={false}
+            stroke="var(--color-value)"
+            type="monotone"
+          />
+        </LineChart>
+      </ChartContainer>
+    </section>
   );
 }
 
 export function RiverStationDetails({ station }: { station: RiverStation }) {
-  const province = mapProvinces.find(
-    (item) => item.code === station.provinceCode,
-  );
   const tabs = [
     ["water", "น้ำ", station.water],
     ["sediment", "ตะกอนดิน", station.sediment],
@@ -159,36 +260,98 @@ export function RiverStationDetails({ station }: { station: RiverStation }) {
   );
   return (
     <div className="grid gap-4">
-      <p className="text-muted-foreground">
-        {station.river} · จ.{province?.name ?? "ไม่ระบุจังหวัด"}
-      </p>
-      <Tabs defaultValue="water">
-        <TabsList>
-          {visibleTabs.map(([key, label]) => (
-            <TabsTrigger key={key} value={key}>
-              {label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+      <Tabs className="gap-4" defaultValue="water">
+        {visibleTabs.length > 1 && (
+          <TabsList aria-label="ประเภทตัวอย่าง" className="w-full">
+            {visibleTabs.map(([key, label]) => (
+              <TabsTrigger key={key} value={key}>
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        )}
         {visibleTabs.map(([key, , rounds]) => {
           const latest = rounds.at(-1);
           const arsenic = latest?.params.find(
             (param) => param.name === "สารหนู",
           );
+          const status =
+            arsenic && !arsenic.nd ? parameterStatus(arsenic) : null;
           return (
             <TabsContent className="grid gap-4" key={key} value={key}>
-              {latest && (
-                <>
-                  <h2 className="font-medium text-base">
-                    ตรวจครั้งที่ {latest.round} · {latest.label}
-                  </h2>
-                  <ParamItems params={latest.params} />
-                </>
+              {!arsenic ? (
+                <Empty className="border">
+                  <EmptyHeader>
+                    <EmptyDescription>ไม่มีผลตรวจสารหนูในรอบนี้</EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
+              ) : (
+                <Item
+                  className={cn(
+                    "items-start border-0",
+                    status && "bg-radial-[at_100%_0%] to-50% to-transparent",
+                    status &&
+                      (arsenic?.exceed
+                        ? "from-yellow-500/10"
+                        : "from-primary/8"),
+                  )}
+                  variant="muted"
+                >
+                  <ItemMedia variant="icon">
+                    {key === "water" ? (
+                      <IconDroplet aria-hidden="true" />
+                    ) : (
+                      <IconLayersIntersect aria-hidden="true" />
+                    )}
+                  </ItemMedia>
+                  <ItemContent className="min-w-0">
+                    <ItemDescription>
+                      {latest
+                        ? `ผลตรวจสารหนูล่าสุด รอบที่ ${latest.round} · ${latest.label}`
+                        : "ผลตรวจสารหนูล่าสุด"}
+                    </ItemDescription>
+                    <ItemTitle
+                      className={cn(
+                        "line-clamp-none font-semibold",
+                        !arsenic.nd ? "text-3xl tabular-nums" : "text-base",
+                      )}
+                    >
+                      {arsenic.nd
+                        ? "ตรวจไม่พบ"
+                        : `${arsenic.value} ${arsenic.unit}`}
+                    </ItemTitle>
+                    <ItemDescription>
+                      เกณฑ์ {arsenic.std} {arsenic.unit}
+                    </ItemDescription>
+                  </ItemContent>
+                  {status && (
+                    <ItemActions className="shrink-0 self-start">
+                      <Badge
+                        className={
+                          arsenic?.exceed
+                            ? "bg-yellow-50 text-yellow-700"
+                            : status.className
+                        }
+                        variant="secondary"
+                      >
+                        {status.label}
+                      </Badge>
+                    </ItemActions>
+                  )}
+                </Item>
               )}
-              <ArsenicChart rounds={rounds} />
               {key === "water" && arsenic?.exceed && arsenic.num !== null && (
                 <WaterUseGuide value={arsenic.num} />
               )}
+              {latest && (
+                <section className="grid min-w-0 gap-4">
+                  <h2 className="font-medium text-base">
+                    ผลตรวจทั้งหมดในรอบล่าสุด
+                  </h2>
+                  <ParamItems grouped params={latest.params} />
+                </section>
+              )}
+              <ArsenicChart rounds={rounds} />
             </TabsContent>
           );
         })}
@@ -233,22 +396,61 @@ export function MineDetails({ mine }: { mine: Mine }) {
 }
 
 export function SoilRiceDetails({ station }: { station: SoilRiceStation }) {
+  const samples = [
+    { label: "ดิน", params: station.soil, exceeds: station.soilExceed },
+    { label: "ข้าว", params: station.rice, exceeds: station.riceExceed },
+  ];
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-4">
       <p className="text-muted-foreground">
-        {station.id} · {station.river} · {station.crop}
+        {station.river} · {station.crop}
       </p>
-      <section className="grid gap-3">
-        <h2 className="font-medium text-base">ดิน</h2>
-        <ParamItems params={station.soil} />
-      </section>
-      <section className="grid gap-3">
-        <h2 className="font-medium text-base">ข้าว ({station.crop})</h2>
-        <ParamItems params={station.rice} />
-      </section>
+      <div className="grid grid-cols-2 gap-3">
+        {samples.map(({ label, params, exceeds }) => {
+          if (!params.length) {
+            return (
+              <Empty className="border p-4" key={label}>
+                <EmptyHeader>
+                  <EmptyDescription>ไม่มีผลตรวจ{label}</EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            );
+          }
+
+          const substances = params
+            .filter((param) => param.exceed)
+            .map((param) => param.name);
+
+          return (
+            <Card className="bg-muted/40 shadow-none" key={label} size="sm">
+              <CardHeader>
+                <CardDescription>{label}</CardDescription>
+                <CardTitle className={exceeds ? "text-destructive" : undefined}>
+                  {exceeds ? "พบค่าเกินเกณฑ์" : "ไม่พบค่าเกินเกณฑ์"}
+                </CardTitle>
+                {substances.length > 0 && (
+                  <CardDescription>{substances.join(", ")}</CardDescription>
+                )}
+              </CardHeader>
+            </Card>
+          );
+        })}
+      </div>
+      <Accordion>
+        {samples
+          .filter(({ params }) => params.length > 0)
+          .map(({ label, params }) => (
+            <AccordionItem key={label} value={label}>
+              <AccordionTrigger>รายละเอียดผลตรวจ{label}</AccordionTrigger>
+              <AccordionContent>
+                <ParamItems params={params} />
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+      </Accordion>
       <p className="text-muted-foreground text-xs">
-        เกณฑ์ดินเพื่อการเกษตร As 25 · Pb 400 mg/kg (กรมควบคุมมลพิษ) · ข้าว As 0.2 · Pb
-        0.2 mg/kg (ประกาศกระทรวงสาธารณสุข 2563)
+        เกณฑ์ดินเพื่อการเกษตรอ้างอิงกรมควบคุมมลพิษ ส่วนเกณฑ์ข้าวอ้างอิงประกาศกระทรวงสาธารณสุข
+        ปี 2563
       </p>
     </div>
   );
@@ -413,7 +615,7 @@ export function ProvinceLayerSections({
     ) ?? [];
   const histogram = people && [
     {
-      name: "100–150",
+      name: "100–<150",
       count: people.values.filter((value) => value >= 100 && value < 150)
         .length,
     },
@@ -431,71 +633,268 @@ export function ProvinceLayerSections({
   const euFail = produce.filter((row) => row.euFail).length;
   return (
     <>
-      {people && (
-        <section className="grid gap-3">
-          <h2 className="font-medium text-base">
-            สารหนูในปัสสาวะประชาชน (ปีงบ 2569)
-          </h2>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-            {[
-              ["ตรวจแล้ว", people.tested],
-              [
-                "เกิน 100 µg/L",
-                `${people.totalExceed} (${((people.totalExceed / people.tested) * 100).toFixed(1)}%)`,
-              ],
-              ["สารหนูอนินทรีย์ (เป็นพิษ) เกิน", people.inorganicExceed],
-              ["ค่าสูงสุด", `${people.max} µg/L`],
-              ["วันที่", people.date],
-            ].map(([label, value]) => (
-              <Card key={String(label)}>
-                <CardHeader className="p-3">
-                  <CardDescription>{label}</CardDescription>
-                  <CardTitle className="text-base tabular-nums">
-                    {value}
-                  </CardTitle>
-                </CardHeader>
-              </Card>
-            ))}
-          </div>
-          {people.note && (
-            <p className="text-muted-foreground text-sm">{people.note}</p>
-          )}
-          {histogram && (
-            <ChartContainer
-              className="h-40 w-full"
-              config={{ count: { label: "คน", color: "var(--primary)" } }}
-            >
-              <BarChart data={histogram}>
-                <XAxis dataKey="name" />
-                <YAxis allowDecimals={false} />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Bar dataKey="count" fill="var(--color-count)" />
-              </BarChart>
-            </ChartContainer>
-          )}
-        </section>
-      )}
-      {rivers.length > 0 && (
-        <section className="grid gap-3">
-          <h2 className="font-medium text-base">จุดตรวจแม่น้ำชายแดน</h2>
-          <ItemGroup>
-            {rivers.map((station) => {
-              const latest = [...station.water]
-                .reverse()
-                .find((round) =>
-                  round.params.some((param) => param.name === "สารหนู"),
+      <TabsContent className="min-w-0" value="people">
+        {people ? (
+          <section className="grid gap-4">
+            <h1 className="font-medium text-base">
+              ผลตรวจสารหนูในปัสสาวะ (ปีงบ 2569)
+            </h1>
+            <div className="overflow-hidden rounded-2xl bg-muted/50">
+              <Item className="rounded-none border-0 bg-radial-[at_100%_0%] from-primary/8 to-60% to-transparent">
+                <ItemMedia variant="icon">
+                  <IconEmpathize aria-hidden="true" />
+                </ItemMedia>
+                <ItemContent className="min-w-0">
+                  <ItemDescription>สารหนูรวมเกินเกณฑ์ 100 µg/L</ItemDescription>
+                  <ItemTitle className="line-clamp-none font-semibold text-3xl tabular-nums">
+                    {people.totalExceed} จาก {people.tested} คน
+                  </ItemTitle>
+                  {people.note && (
+                    <ItemDescription className="line-clamp-none">
+                      {people.note}
+                    </ItemDescription>
+                  )}
+                </ItemContent>
+              </Item>
+
+              <div className="grid sm:grid-cols-2">
+                {[
+                  { label: "วันที่ตรวจ", value: people.date, icon: IconCalendar },
+                  {
+                    label: "สัดส่วนเกินเกณฑ์",
+                    value: `${((people.totalExceed / people.tested) * 100).toFixed(1)}%`,
+                    icon: IconChartPie,
+                  },
+                  {
+                    label: "สารหนูอนินทรีย์เกินเกณฑ์",
+                    value: `${people.inorganicExceed} คน`,
+                    icon: IconFlask,
+                  },
+                  {
+                    label: "ค่าสูงสุด",
+                    value: `${people.max} µg/L`,
+                    icon: IconArrowUp,
+                  },
+                ].map(({ label, value, icon: Icon }) => (
+                  <Item
+                    className="items-start rounded-none border-0 border-border border-t sm:odd:border-e"
+                    key={label}
+                  >
+                    <ItemMedia variant="icon">
+                      <Icon aria-hidden="true" />
+                    </ItemMedia>
+                    <ItemContent className="min-w-0">
+                      <ItemDescription>{label}</ItemDescription>
+                      <ItemTitle className="line-clamp-none tabular-nums">
+                        {value}
+                      </ItemTitle>
+                    </ItemContent>
+                  </Item>
+                ))}
+              </div>
+            </div>
+
+            {histogram && (
+              <>
+                <div>
+                  <h1 className="font-medium text-base">
+                    จำนวนคนตามช่วงความเข้มข้น
+                  </h1>
+                  <p className="text-muted-foreground text-sm">
+                    {" "}
+                    ผลตรวจสารหนูตั้งแต่ 100 µg/L ในชุดข้อมูล
+                  </p>
+                </div>
+
+                <ChartContainer
+                  className="aspect-auto h-52 w-full sm:h-60"
+                  config={{
+                    count: { label: "คน", color: "var(--primary)" },
+                  }}
+                >
+                  <BarChart accessibilityLayer data={histogram}>
+                    <CartesianGrid vertical={false} />
+                    <XAxis
+                      axisLine={false}
+                      dataKey="name"
+                      tickLine={false}
+                      tickMargin={10}
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      axisLine={false}
+                      tickLine={false}
+                      width={28}
+                    />
+                    <ChartTooltip
+                      content={<ChartTooltipContent hideLabel />}
+                      cursor={false}
+                    />
+                    <Bar
+                      dataKey="count"
+                      fill="var(--color-count)"
+                      isAnimationActive={false}
+                      maxBarSize={80}
+                      radius={8}
+                    />
+                  </BarChart>
+                </ChartContainer>
+              </>
+            )}
+          </section>
+        ) : (
+          <Empty className="border">
+            <EmptyHeader>
+              <EmptyDescription>ยังไม่มีผลตรวจในคนสำหรับจังหวัดนี้</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        )}
+      </TabsContent>
+      <TabsContent className="min-w-0" value="rivers">
+        {rivers.length > 0 ? (
+          <section className="grid gap-4">
+            <h1 className="font-medium text-base">จุดตรวจแม่น้ำชายแดน</h1>
+            <ItemGroup>
+              {rivers.map((station) => {
+                const latest = [...station.water]
+                  .reverse()
+                  .find((round) =>
+                    round.params.some((param) => param.name === "สารหนู"),
+                  );
+                const arsenic = latest?.params.find(
+                  (param) => param.name === "สารหนู",
                 );
-              const arsenic = latest?.params.find(
-                (param) => param.name === "สารหนู",
-              );
-              return (
+                return (
+                  <Item
+                    className="transition-colors hover:bg-muted"
+                    key={station.id}
+                    onClick={() => onOpenRiverStation(station)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        onOpenRiverStation(station);
+                      }
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    variant="outline"
+                  >
+                    <ItemContent className="min-w-0">
+                      <ItemTitle className="wrap-anywhere line-clamp-1">
+                        {station.name}
+                      </ItemTitle>
+                      <ItemDescription>
+                        {station.river} · {latest?.label ?? "ไม่มีผลตรวจ"}
+                      </ItemDescription>
+                    </ItemContent>
+                    <Badge
+                      variant={arsenic?.exceed ? "destructive" : "secondary"}
+                    >
+                      {arsenic
+                        ? `${arsenic.value} ${arsenic.unit}`
+                        : "ไม่มีผลตรวจสารหนู"}
+                    </Badge>
+                    <ItemActions>
+                      <IconChevronRight className="size-4" />
+                    </ItemActions>
+                  </Item>
+                );
+              })}
+            </ItemGroup>
+          </section>
+        ) : (
+          <Empty className="border">
+            <EmptyHeader>
+              <EmptyDescription>
+                ยังไม่มีผลตรวจแม่น้ำชายแดนสำหรับจังหวัดนี้
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        )}
+      </TabsContent>
+      <TabsContent className="grid min-w-0 gap-4" value="food">
+        {produce.length === 0 && soil.length === 0 && (
+          <Empty className="border">
+            <EmptyHeader>
+              <EmptyDescription>
+                ยังไม่มีผลตรวจข้าวหรือพืชผักสำหรับจังหวัดนี้
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        )}
+        {produce.length > 0 && (
+          <section className="grid gap-4">
+            <Item variant="muted">
+              <ItemMedia variant="icon">
+                <IconPlant />
+              </ItemMedia>
+              <ItemContent>
+                <ItemDescription>พืชผักที่ตรวจพบค่าเกินมาตรฐานไทย</ItemDescription>
+                <ItemTitle className="font-semibold text-3xl tabular-nums">
+                  {produceFail} จาก {produce.length} ตัวอย่าง
+                </ItemTitle>
+                <ItemDescription>
+                  เกินมาตรฐานสหภาพยุโรป {euFail} ตัวอย่าง
+                </ItemDescription>
+              </ItemContent>
+            </Item>
+
+            <div>
+              <h1 className="font-medium text-base">ผลตรวจพืชผักรายตัวอย่าง</h1>
+              <p className="text-muted-foreground text-sm">
+                หน่วย: mg/kg · อ้างอิงมาตรฐานกระทรวงสาธารณสุขและสหภาพยุโรป (EU)
+              </p>
+            </div>
+
+            <div className="overflow-hidden rounded-xl border">
+              <Table>
+                <TableHeader className="sticky top-0 z-10 bg-muted">
+                  <TableRow>
+                    <TableHead>ตัวอย่าง</TableHead>
+                    <TableHead>อำเภอ</TableHead>
+                    <TableHead>วันที่</TableHead>
+                    {(["As", "Cd", "Pb", "Hg"] as const).map((key) => (
+                      <TableHead key={key}>{key}</TableHead>
+                    ))}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {produce.map((row, index) => (
+                    <TableRow key={`${row.sample}-${index}`}>
+                      <TableCell>{row.sample}</TableCell>
+                      <TableCell>{row.district}</TableCell>
+                      <TableCell>{row.date}</TableCell>
+                      {(["As", "Cd", "Pb", "Hg"] as const).map((key) => (
+                        <TableCell
+                          className={
+                            row.thExceed[key] || row.euExceed[key]
+                              ? "text-destructive"
+                              : ""
+                          }
+                          key={key}
+                        >
+                          {row.values[key]}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </section>
+        )}
+        {soil.length > 0 && (
+          <section className="grid gap-3">
+            <h2 className="font-medium text-base">ดินและข้าว</h2>
+            <ItemGroup>
+              {soil.map((station) => (
                 <Item
                   key={station.id}
-                  onClick={() => onOpenRiverStation(station)}
+                  onClick={() => onOpenSoilStation(station)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
-                      onOpenRiverStation(station);
+                      onOpenSoilStation(station);
                     }
                   }}
                   role="button"
@@ -503,107 +902,25 @@ export function ProvinceLayerSections({
                   variant="outline"
                 >
                   <ItemContent>
-                    <ItemTitle>{station.name}</ItemTitle>
-                    <ItemDescription>
-                      {station.river} · {latest?.label ?? "ไม่มีผลตรวจ"}
-                    </ItemDescription>
+                    <ItemTitle>
+                      {station.id} · {station.river}
+                    </ItemTitle>
+                    <ItemDescription>{station.crop}</ItemDescription>
                   </ItemContent>
-                  <Badge
-                    variant={arsenic?.exceed ? "destructive" : "secondary"}
-                  >
-                    {arsenic ? `${arsenic.value} mg/L` : "ไม่มีสารหนู"}
-                  </Badge>
+                  {station.riceExceed && (
+                    <Badge variant="destructive">ข้าวเกินเกณฑ์</Badge>
+                  )}
+                  {station.soilExceed && (
+                    <Badge className="bg-yellow-100 text-yellow-900">
+                      ดินเกินเกณฑ์
+                    </Badge>
+                  )}
                 </Item>
-              );
-            })}
-          </ItemGroup>
-        </section>
-      )}
-      {produce.length > 0 && (
-        <section className="grid gap-3">
-          <h2 className="font-medium text-base">ผลตรวจพืชผัก</h2>
-          <p className="text-muted-foreground text-sm">
-            เกินมาตรฐานไทย {produceFail} จาก {produce.length} ตัวอย่าง · เกินมาตรฐาน
-            EU {euFail}
-          </p>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>ตัวอย่าง</TableHead>
-                  <TableHead>อำเภอ</TableHead>
-                  <TableHead>วันที่</TableHead>
-                  {(["As", "Cd", "Pb", "Hg"] as const).map((key) => (
-                    <TableHead key={key}>{key}</TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {produce.map((row, index) => (
-                  <TableRow key={`${row.sample}-${index}`}>
-                    <TableCell>{row.sample}</TableCell>
-                    <TableCell>{row.district}</TableCell>
-                    <TableCell>{row.date}</TableCell>
-                    {(["As", "Cd", "Pb", "Hg"] as const).map((key) => (
-                      <TableCell
-                        className={
-                          row.thExceed[key] || row.euExceed[key]
-                            ? "text-destructive"
-                            : ""
-                        }
-                        key={key}
-                      >
-                        {row.values[key]}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-          <p className="text-muted-foreground text-xs">
-            หน่วย mg/kg · มาตรฐานไทย = ประกาศกระทรวงสาธารณสุข · EU = เกณฑ์สหภาพยุโรป
-            (เข้มกว่า)
-          </p>
-        </section>
-      )}
-      {soil.length > 0 && (
-        <section className="grid gap-3">
-          <h2 className="font-medium text-base">ดินและข้าว</h2>
-          <ItemGroup>
-            {soil.map((station) => (
-              <Item
-                key={station.id}
-                onClick={() => onOpenSoilStation(station)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    onOpenSoilStation(station);
-                  }
-                }}
-                role="button"
-                tabIndex={0}
-                variant="outline"
-              >
-                <ItemContent>
-                  <ItemTitle>
-                    {station.id} · {station.river}
-                  </ItemTitle>
-                  <ItemDescription>{station.crop}</ItemDescription>
-                </ItemContent>
-                {station.riceExceed && (
-                  <Badge variant="destructive">ข้าวเกินเกณฑ์</Badge>
-                )}
-                {station.soilExceed && (
-                  <Badge className="bg-yellow-100 text-yellow-900">
-                    ดินเกินเกณฑ์
-                  </Badge>
-                )}
-              </Item>
-            ))}
-          </ItemGroup>
-        </section>
-      )}
+              ))}
+            </ItemGroup>
+          </section>
+        )}
+      </TabsContent>
     </>
   );
 }

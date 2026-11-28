@@ -1,14 +1,11 @@
 import placeNames from "@/backend/data/arsenic_place_names.json";
+import {
+  placeFields as fields,
+  queryArsenicMeasurements,
+  queryIntents,
+} from "@/lib/arsenic-chat-data";
 import provinces from "@/lib/thailand-provinces.json";
 
-const queryIntents = [
-  "lookup",
-  "maximum",
-  "exceedances",
-  "summary",
-  "trend",
-  "compare",
-] as const;
 const intents = [
   ...queryIntents,
   "about",
@@ -18,13 +15,6 @@ const intents = [
   "sediment",
   "unsupported",
   "clarify",
-] as const;
-const fields = [
-  "province",
-  "district",
-  "subdistrict",
-  "waterbody",
-  "station",
 ] as const;
 const matrices = ["surface_water", "tap_water"] as const;
 
@@ -560,9 +550,6 @@ export async function POST(request: Request) {
     return writeReply("conversation");
   }
 
-  const token = process.env.ARSENIC_API_TOKEN;
-  const api = process.env.ARSENIC_API_URL ?? "http://127.0.0.1:8000";
-
   let parsed =
     lastAnswerQuery &&
     queryIntents.some((intent) => intent === lastAnswerQuery.intent) &&
@@ -592,7 +579,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { intent, matrix, places, year_from, year_to, month } = parsed;
+  const { intent, places } = parsed;
   if (intent === "conversation") return writeReply(intent);
   if (intent in specialReplies) {
     const fallback = specialReplies[intent as keyof typeof specialReplies];
@@ -606,50 +593,27 @@ export async function POST(request: Request) {
     );
   }
 
-  let result: unknown;
-  try {
-    const backend = await fetch(new URL("/query", api), {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: JSON.stringify({
-        intent,
-        matrix,
-        places,
-        year_from: year_from || null,
-        year_to: year_to || null,
-        month: month || null,
-        limit: 5,
-      }),
-      cache: "no-store",
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(8_000)]),
-    });
-    if (backend.status === 422) {
-      return reply("เงื่อนไขการค้นหาไม่ถูกต้อง กรุณาตรวจชื่อพื้นที่และช่วงเวลา");
-    }
-    if (!backend.ok) throw new Error("Arsenic query failed");
+  const measurementIntent = queryIntents.find(
+    (candidate) => candidate === intent,
+  );
+  if (!measurementIntent) return reply(specialReplies.clarify);
 
-    result = await backend.json();
-  } catch {
+  let result: Awaited<ReturnType<typeof queryArsenicMeasurements>>;
+  try {
+    result = await queryArsenicMeasurements({
+      ...parsed,
+      intent: measurementIntent,
+    });
+  } catch (error) {
     signal.throwIfAborted();
-    return reply("เชื่อมต่อบริการค้นผลตรวจไม่ได้ กรุณาลองอีกครั้ง", 502);
+    console.error("Could not load arsenic measurements", error);
+    return reply("เปิดข้อมูลผลตรวจไม่ได้ กรุณาลองอีกครั้ง", 502);
   }
-  if (
-    !isObject(result) ||
-    typeof result.answer_th !== "string" ||
-    !result.answer_th.trim()
-  ) {
-    return reply("บริการค้นผลตรวจส่งข้อมูลมาไม่ครบ กรุณาลองอีกครั้ง", 502);
-  }
-  const evidence = Array.isArray(result.groups)
-    ? {
-        filters: parsed,
-        groups: result.groups,
-        referenceUrl: result.reference_url,
-        guidance: specialReplies.guidance,
-      }
-    : result.answer_th;
-  return writeReply(intent, evidence, result.answer_th, parsed);
+  const evidence = {
+    filters: parsed,
+    groups: result.groups,
+    referenceUrl: result.referenceUrl,
+    guidance: specialReplies.guidance,
+  };
+  return writeReply(intent, evidence, result.answer, parsed);
 }

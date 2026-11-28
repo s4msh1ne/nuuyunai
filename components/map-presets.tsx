@@ -1,55 +1,67 @@
 "use client";
 
-import {
-  IconArrowsExchange,
-  IconDroplet,
-  IconLeaf,
-  IconPick,
-  IconRipple,
-  IconUser,
-} from "@tabler/icons-react";
+import Image from "next/image";
+import { createContext, type ReactNode, useContext, useState } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { cn } from "@/lib/utils";
 
-export const presets = [
-  { id: "arsenic", label: "สารหนูในน้ำ", icon: IconDroplet },
-  { id: "rivers", label: "แม่น้ำชายแดน", icon: IconRipple },
-  { id: "mines", label: "เหมืองต้นน้ำ", icon: IconPick },
-  { id: "people", label: "สารหนูในร่างกาย", icon: IconUser },
-  { id: "food", label: "ข้าวและพืชผัก", icon: IconLeaf },
-  { id: "trade", label: "การค้าแร่", icon: IconArrowsExchange },
+const presets = [
+  { id: "arsenic", label: "สารหนูในน้ำ" },
+  { id: "rivers", label: "แม่น้ำชายแดน" },
+  { id: "people", label: "สารหนูในร่างกาย" },
+  { id: "food", label: "ข้าวและพืชผัก" },
 ] as const;
 
 export type PresetId = (typeof presets)[number]["id"];
 
-export function MapPresets({
-  value,
-  onChange,
-}: {
-  value: PresetId;
-  onChange: (value: PresetId) => void;
-}) {
+const MapPresetContext = createContext<{
+  preset: PresetId;
+  setPreset: (preset: PresetId) => void;
+} | null>(null);
+
+export function MapPresetProvider({ children }: { children: ReactNode }) {
+  const [preset, setPreset] = useState<PresetId>("arsenic");
   return (
-    <div className="no-scrollbar max-w-full overflow-x-auto md:overflow-visible">
+    <MapPresetContext.Provider value={{ preset, setPreset }}>
+      {children}
+    </MapPresetContext.Provider>
+  );
+}
+
+export function useMapPreset() {
+  const context = useContext(MapPresetContext);
+  if (!context) throw new Error("Map presets require MapPresetProvider.");
+  return context;
+}
+
+export function MapPresets() {
+  const { preset, setPreset } = useMapPreset();
+
+  return (
+    <div className="no-scrollbar min-w-0 overflow-x-auto px-1 py-1">
       <ToggleGroup
         aria-label="เลือกชั้นข้อมูลแผนที่"
-        className="rounded-full bg-card/95 p-1 shadow-md backdrop-blur"
         onValueChange={(next) => {
-          if (next.length) onChange(next[0] as PresetId);
+          const selected = presets.find(({ id }) => id === next[0]);
+          if (selected) setPreset(selected.id);
         }}
-        value={[value]}
-        variant="outline"
+        size="lg"
+        value={[preset]}
       >
-        {presets.map(({ id, label, icon: Icon }) => (
+        {presets.map(({ id, label }) => (
           <ToggleGroupItem
             aria-label={label}
-            className={cn(
-              "h-9 gap-1.5 rounded-full px-3 text-xs data-[state=on]:bg-primary data-[state=on]:text-primary-foreground sm:text-sm",
-            )}
+            className="gap-1.5 px-4 data-[state=on]:bg-secondary data-[state=on]:text-secondary-foreground"
             key={id}
             value={id}
           >
-            <Icon className="size-4" />
+            <Image
+              alt=""
+              data-icon="inline-start"
+              height={16}
+              src={`/preset-icons/${id}.webp`}
+              unoptimized
+              width={16}
+            />
             <span className="whitespace-nowrap">{label}</span>
           </ToggleGroupItem>
         ))}

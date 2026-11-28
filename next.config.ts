@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  outputFileTracingIncludes: {
+    "/api/arsenic/chat": [
+      "./backend/data/arsenic_dataset.csv",
+      "./backend/data/station_registry.csv",
+      "./backend/data/source_inventory.csv",
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -49,6 +49,9 @@ export type Mine = {
 
 export type MapContext = {
   countries: { name: string; path: string; label: [number, number] }[];
+  thailandLand: string;
+  thailandBorder: string;
+  neighborBorders: string;
   rivers: { id: string; name: string; path: string }[];
 };
 
