@@ -1,35 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { arsenicStandard } from "@/lib/arsenic-measurements";
 import {
   Item,
   ItemContent,
   ItemDescription,
   ItemGroup,
-  ItemHeader,
   ItemMedia,
   ItemTitle,
 } from "./ui/item";
@@ -62,67 +39,6 @@ export function getWaterUseAdvice(value?: number) {
     household:
       "สอบถามเทศบาลหรือผู้ให้บริการน้ำเรื่องผลตรวจล่าสุดของระบบที่บ้านใช้ และทำตามประกาศท้องถิ่นก่อนใช้น้ำจากแหล่งที่ตรวจพบ",
   };
-}
-
-const publicHealthGuide =
-  "https://edumaehongson.prd.go.th/th/content/category/detail/id/35/iid/481203";
-const publicHealthNotice = "https://anamai.moph.go.th/th/news-anamai/45351";
-const emergencyWaterGuide =
-  "https://www.cdc.gov/water-emergency/about/how-to-create-and-store-an-emergency-water-supply.html";
-const linkClass = "font-medium text-primary underline underline-offset-4";
-
-function WaterReserve() {
-  const [people, setPeople] = useState("4");
-  const count = Number(people);
-  const valid = Number.isSafeInteger(count) && count > 0 && count <= 999;
-
-  return (
-    <div className="grid gap-3 text-muted-foreground">
-      <p>
-        หากมีประกาศงดใช้น้ำหรือน้ำไม่ไหล เตรียมน้ำปลอดภัยประมาณ 3.8 ลิตรต่อคนต่อวัน สำหรับ 3
-        วัน ปริมาณนี้ใช้วางแผนกรณีฉุกเฉินตามจำนวนคน
-      </p>
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="grid gap-1.5">
-          <Label htmlFor="water-reserve-people">จำนวนคน</Label>
-          <Input
-            className="w-24"
-            id="water-reserve-people"
-            inputMode="numeric"
-            max={999}
-            min={1}
-            onChange={(event) => setPeople(event.target.value)}
-            type="number"
-            value={people}
-          />
-        </div>
-        <output
-          aria-live="polite"
-          className="pb-1 font-semibold text-foreground"
-        >
-          {valid
-            ? `ประมาณ ${Math.ceil(count * 3.8 * 3).toLocaleString("th-TH")} ลิตร / 3 วัน`
-            : "ระบุจำนวนเต็ม 1–999 คน"}
-        </output>
-      </div>
-      <p>
-        ใช้น้ำขวดปิดผนึกหรือภาชนะเก็บน้ำสำหรับอาหารที่ปิดสนิท เก็บในที่เย็นและพ้นแดด
-        เผื่อเพิ่มสำหรับอากาศร้อน ผู้ป่วย หญิงตั้งครรภ์ และสัตว์เลี้ยง
-      </p>
-      <p>
-        สำรองจากแหล่งน้ำที่ยืนยันว่าปลอดภัยเท่านั้น ตรวจวันหมดอายุของน้ำขวด
-        และเปลี่ยนน้ำที่บรรจุเองทุก 6 เดือน
-      </p>
-      <a
-        className={linkClass}
-        href={emergencyWaterGuide}
-        rel="noreferrer"
-        target="_blank"
-      >
-        แนวทางสำรองน้ำจาก CDC
-      </a>
-    </div>
-  );
 }
 
 export function WaterUseGuide({ value }: { value?: number }) {

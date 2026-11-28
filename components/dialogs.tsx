@@ -13,7 +13,6 @@ import {
   IconDroplet,
   IconInfoCircle,
   IconMapPin,
-  IconPlus,
   IconRefresh,
   IconSearch,
   IconShieldCheck,
@@ -46,12 +45,13 @@ import {
   ResponsiveDialogClose,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
+  ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
   ResponsiveDialogTrigger,
 } from "@/components/responsive-dialog";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
@@ -183,7 +183,7 @@ export const MapDialog = memo(function MapDialog({
       }
       open={dialog.open}
     >
-      <ResponsiveDialogContent className="sm:max-w-xl lg:has-data-province-result-details:max-w-7xl">
+      <ResponsiveDialogContent className="group/map-dialog has-[[data-surface-water-tab][data-active]]:h-[calc(100dvh-3rem)] has-[[data-surface-water-tab][data-active]]:grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-xl lg:has-data-province-result-details:max-w-7xl">
         <ResponsiveDialogHeader>
           <ResponsiveDialogTitle className="font-semibold text-xl">
             {title}
@@ -195,7 +195,7 @@ export const MapDialog = memo(function MapDialog({
           )}
         </ResponsiveDialogHeader>
         <div
-          className="no-scrollbar scroll-fade lg:has-data-province-result-details:mask-none -mx-4 max-h-[60vh] min-h-0 overflow-y-auto px-4 py-1 lg:has-data-province-result-details:max-h-none lg:has-data-province-result-details:overflow-visible"
+          className="no-scrollbar scroll-fade lg:has-data-province-result-details:mask-none -mx-4 max-h-[60vh] min-h-0 overflow-y-auto px-4 py-1 group-has-[[data-surface-water-tab][data-active]]/map-dialog:max-h-none lg:has-data-province-result-details:max-h-none lg:has-data-province-result-details:overflow-visible"
           key={dialog.kind}
         >
           {content}
@@ -239,16 +239,9 @@ const provinceNames = new Map(
 const emptyPreferences = {
   followed: [] as string[],
   device: false,
-  welcomed: false,
 };
 type AlertPreferences = typeof emptyPreferences;
 type Feed = { alerts: ArsenicAlert[]; publicKey: string | null; scope: string };
-const testNotification = {
-  title: "ทดสอบการแจ้งเตือนสารหนู",
-  body: "ตัวอย่างข้อความเมื่อมีผลตรวจใหม่ในจังหวัดที่ติดตาม",
-  tag: "arsenic-test",
-  icon: "/nuujang-small.png",
-};
 
 function readPreferences(): AlertPreferences {
   try {
@@ -262,7 +255,6 @@ function readPreferences(): AlertPreferences {
           ]
         : [],
       device: stored?.device === true,
-      welcomed: stored?.welcomed === true,
     };
   } catch {
     return emptyPreferences;
@@ -295,16 +287,27 @@ async function registerAlertWorker() {
   ]);
 }
 
+function usesPushKey(subscription: PushSubscription, publicKey: string) {
+  const key = subscription.options?.applicationServerKey;
+  if (!key) return true;
+  const encoded = btoa(String.fromCharCode(...new Uint8Array(key)))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replace(/=+$/, "");
+  return encoded === publicKey.replace(/=+$/, "");
+}
+
 async function syncSubscription(
   registration: ServiceWorkerRegistration,
+  publicKey: string,
   followed: string[],
   device: boolean,
+  isCurrent: () => boolean,
 ) {
   const subscription = await registration.pushManager?.getSubscription();
-  if (!subscription) {
-    if (device) throw new Error("Push subscription unavailable");
-    return;
-  }
+  if (!isCurrent()) return;
+  if (!subscription) return device ? "subscribe-error" : "idle";
+  if (device && !usesPushKey(subscription, publicKey)) return "subscribe-error";
   const response = await fetch("/api/arsenic/alerts", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
@@ -312,7 +315,23 @@ async function syncSubscription(
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) throw new Error("Could not sync subscription");
-  if (!device) await subscription.unsubscribe();
+  if (!device && isCurrent()) await subscription.unsubscribe();
+  return device ? "active" : "idle";
+}
+
+async function subscribeToPush(manager: PushManager, publicKey: string) {
+  const options = { userVisibleOnly: true, applicationServerKey: publicKey };
+  try {
+    await manager.subscribe(options);
+  } catch (error) {
+    // Browsers reject a new application server key while the old subscription exists.
+    if (!(error instanceof DOMException) || error.name !== "InvalidStateError")
+      throw error;
+    const previous = await manager.getSubscription();
+    if (!previous || usesPushKey(previous, publicKey)) throw error;
+    if (!(await previous.unsubscribe())) throw error;
+    await manager.subscribe(options);
+  }
 }
 
 const FollowContext = createContext<{
@@ -460,7 +479,7 @@ export function AlertsDialog() {
   const { preferences, update, toggle } = useAlertPreferences();
   const { location, locateProvince } = useProvinceMapNavigation();
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState("provinces");
+  const [tab, setTab] = useState("settings");
   const [search, setSearch] = useState("");
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const [feed, setFeed] = useState<Feed>();
@@ -470,12 +489,14 @@ export function AlertsDialog() {
     NotificationPermission | "unsupported"
   >();
   const [pushStatus, setPushStatus] = useState<
-    "idle" | "syncing" | "active" | "error"
+    "idle" | "syncing" | "active" | "subscribe-error" | "sync-error"
   >("idle");
   const [requesting, setRequesting] = useState(false);
-  const [testStatus, setTestStatus] = useState<
-    "idle" | "sending" | "sent" | "preview"
-  >("idle");
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState<{
+    message: string;
+    error?: true;
+  }>();
   const [registration, setRegistration] = useState<ServiceWorkerRegistration>();
   const [workerError, setWorkerError] = useState(false);
   const syncQueue = useRef(Promise.resolve());
@@ -549,27 +570,46 @@ export function AlertsDialog() {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Refresh requests a manual retry.
   useEffect(() => {
-    if (!publicKey || !registration || permission !== "granted") return;
+    if (!publicKey || !registration || permission !== "granted" || requesting)
+      return;
     // Serialize server updates and use the newest preferences when each write starts.
     let current = true;
-    setPushStatus("syncing");
+    if (device) setPushStatus("syncing");
     syncQueue.current = syncQueue.current.then(async () => {
       if (!current) return;
       const save = async () => {
-        if (current) await syncSubscription(registration, followed, device);
+        if (!current) return;
+        const status = await syncSubscription(
+          registration,
+          publicKey,
+          followed,
+          device,
+          () => current,
+        );
+        if (current && status)
+          setPushStatus((previous) =>
+            !device && previous === "subscribe-error" ? previous : status,
+          );
       };
       try {
         if (navigator.locks) await navigator.locks.request(storageKey, save);
         else await save();
-        if (current) setPushStatus("active");
       } catch {
-        if (current) setPushStatus("error");
+        if (current) setPushStatus("sync-error");
       }
     });
     return () => {
       current = false;
     };
-  }, [publicKey, registration, permission, device, followed, refresh]);
+  }, [
+    publicKey,
+    registration,
+    permission,
+    device,
+    followed,
+    refresh,
+    requesting,
+  ]);
 
   useEffect(() => {
     if (
@@ -615,7 +655,7 @@ export function AlertsDialog() {
         }
         localStorage.setItem(seenKey, JSON.stringify(seen));
       } catch {
-        if (current) setPushStatus("error");
+        if (current) setPushStatus("subscribe-error");
       }
     }
     if (navigator.locks) void navigator.locks.request(seenKey, notify);
@@ -630,10 +670,7 @@ export function AlertsDialog() {
     try {
       // Subscribe directly from the click for Safari's user-activation requirement.
       if (publicKey && registration) {
-        await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: publicKey,
-        });
+        await subscribeToPush(registration.pushManager, publicKey);
       }
       const result =
         browserPermission() === "default"
@@ -641,44 +678,66 @@ export function AlertsDialog() {
           : browserPermission();
       setPermission(result);
       if (result === "granted") {
-        update({ device: true, welcomed: true });
+        update({ device: true });
         setRefresh((value) => value + 1);
       }
     } catch {
       setPermission(browserPermission());
-      setPushStatus("error");
+      setPushStatus("subscribe-error");
     } finally {
       setRequesting(false);
     }
   }
 
   async function sendTestNotification() {
-    setTestStatus("sending");
+    if (!registration) return;
+    setTesting(true);
+    setTestResult(undefined);
     try {
-      const current = browserPermission();
-      const result =
-        current === "default"
-          ? await Notification.requestPermission()
-          : current;
-      setPermission(result);
-      if (result !== "granted") {
-        setTestStatus("preview");
+      const subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        setPushStatus("subscribe-error");
+        setTestResult({ message: "เชื่อมต่ออุปกรณ์ใหม่แล้วลองอีกครั้ง", error: true });
         return;
       }
-
-      const worker = registration ?? (await registerAlertWorker());
-      const { title, ...options } = testNotification;
-      await worker.showNotification(title, options);
-      setTestStatus("sent");
+      const response = await fetch("/api/arsenic/alerts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subscription }),
+        signal: AbortSignal.timeout(12_000),
+      });
+      if (response.ok) {
+        setTestResult({ message: "ส่งแล้ว ตรวจที่ศูนย์การแจ้งเตือนของอุปกรณ์" });
+        return;
+      }
+      if (response.status === 403 || response.status === 410) {
+        if (response.status === 410) await subscription.unsubscribe();
+        setPushStatus("subscribe-error");
+        setTestResult({ message: "เชื่อมต่ออุปกรณ์ใหม่แล้วลองอีกครั้ง", error: true });
+        return;
+      }
+      if (response.status === 404) {
+        setTestResult({
+          message: "ยังไม่มีข่าวหรือผลตรวจในจังหวัดที่ติดตาม",
+          error: true,
+        });
+        return;
+      }
+      if (response.status === 429) {
+        setTestResult({ message: "รอ 30 วินาทีแล้วทดสอบอีกครั้ง", error: true });
+        return;
+      }
+      throw new Error("Could not send a test push");
     } catch {
-      setTestStatus("preview");
+      setTestResult({ message: "ส่งทดสอบไม่สำเร็จ กรุณาลองอีกครั้ง", error: true });
+    } finally {
+      setTesting(false);
     }
   }
 
   function changeOpen(next: boolean) {
     setOpen(next);
     if (next) return;
-    update({ welcomed: true });
     if (highlighted) {
       const url = new URL(window.location.href);
       url.searchParams.delete("arsenicAlert");
@@ -699,6 +758,12 @@ export function AlertsDialog() {
   const provinceMatches = provinceOptions.filter(({ name }) =>
     name.includes(search.trim()),
   );
+  const pushActive =
+    !!publicKey &&
+    device &&
+    permission === "granted" &&
+    pushStatus === "active" &&
+    !workerError;
   const deviceMessage =
     permission === "unsupported"
       ? "เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือนบนอุปกรณ์"
@@ -706,24 +771,23 @@ export function AlertsDialog() {
         ? "เปิดสิทธิ์แจ้งเตือนได้จากการตั้งค่าเว็บไซต์ในเบราว์เซอร์"
         : workerError
           ? "เปิดใช้งานไม่ได้ ลองโหลดหน้าเว็บใหม่"
-          : pushStatus === "error"
-            ? "เชื่อมต่อการแจ้งเตือนไม่สำเร็จ"
-            : device && publicKey && pushStatus === "syncing"
-              ? "กำลังบันทึกการตั้งค่า…"
-              : publicKey
-                ? "รับการแจ้งเตือนได้แม้ปิดเว็บ"
-                : "รับการแจ้งเตือนขณะเปิดเว็บ";
+          : requesting ||
+              (publicKey && (!registration || pushStatus === "syncing"))
+            ? "กำลังเชื่อมต่ออุปกรณ์…"
+            : pushStatus === "subscribe-error"
+              ? "เบราว์เซอร์สมัครรับแจ้งเตือนไม่สำเร็จ ลองเชื่อมต่ออีกครั้ง"
+              : pushStatus === "sync-error"
+                ? "บันทึกการตั้งค่าบนเซิร์ฟเวอร์ไม่สำเร็จ"
+                : !publicKey
+                  ? "เปิดรับแจ้งเตือนได้ขณะเปิดเว็บ"
+                  : pushActive
+                    ? "เปิดแล้ว · รับแจ้งเตือนแม้ปิดเว็บ"
+                    : "เปิดเพื่อรับแจ้งเตือนแม้ปิดเว็บ";
 
   return (
     <ResponsiveDialog onOpenChange={changeOpen} open={open}>
       <ResponsiveDialogTrigger
-        onClick={() =>
-          setTab(
-            preferences.welcomed && preferences.followed.length
-              ? "alerts"
-              : "provinces",
-          )
-        }
+        onClick={() => setTab(followed.length ? "alerts" : "settings")}
         render={
           <Button aria-label="การแจ้งเตือนสารหนู" size="icon" variant="outline" />
         }
@@ -731,7 +795,9 @@ export function AlertsDialog() {
         {preferences.followed.length ? <IconBellRinging /> : <IconBell />}
       </ResponsiveDialogTrigger>
       <ResponsiveDialogContent
-        className="flex max-h-[calc(100dvh-1rem)] flex-col gap-4 overflow-hidden sm:max-w-lg"
+        className="flex h-[min(38rem,calc(100dvh-2rem))] flex-col gap-4 overflow-hidden sm:max-w-lg"
+        drawerBodyClassName="overflow-hidden"
+        drawerClassName="[--drawer-content-height:min(38rem,80dvh)]"
         showCloseButton={false}
       >
         <ResponsiveDialogHeader className="shrink-0 md:flex-row md:items-start md:justify-between">
@@ -759,172 +825,198 @@ export function AlertsDialog() {
           value={tab}
         >
           <TabsList aria-label="การแจ้งเตือนสารหนู" className="w-full shrink-0">
-            <TabsTrigger value="alerts">รายการ</TabsTrigger>
-            <TabsTrigger value="provinces">จังหวัด</TabsTrigger>
-            <TabsTrigger value="device">อุปกรณ์</TabsTrigger>
+            <TabsTrigger value="alerts">รายการล่าสุด</TabsTrigger>
+            <TabsTrigger value="settings">ตั้งค่า</TabsTrigger>
           </TabsList>
-          <TabsContent
-            className="min-h-0 max-md:overflow-y-auto"
-            value="provinces"
-          >
-            <div className="flex flex-col gap-3">
-              <Field>
-                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                  <FieldLabel htmlFor="alert-province-search">
-                    ค้นหาจังหวัด
-                  </FieldLabel>
-                  <span aria-live="polite" className="text-muted-foreground">
-                    ติดตาม {followed.length} จังหวัด
-                  </span>
-                </div>
-                <InputGroup>
-                  <InputGroupAddon>
-                    <IconSearch />
-                  </InputGroupAddon>
-                  <InputGroupInput
-                    id="alert-province-search"
-                    onChange={(event) => setSearch(event.target.value)}
-                    placeholder="เช่น เชียงราย"
-                    type="search"
-                    value={search}
-                  />
-                </InputGroup>
-              </Field>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                {location.status === "found" && locationName ? (
-                  <>
-                    <p className="text-muted-foreground">
-                      ตำแหน่งของคุณ · {locationName}
-                    </p>
-                    <FollowProvinceButton code={location.code} />
-                  </>
-                ) : (
-                  <Button
-                    disabled={location.status === "loading"}
-                    onClick={() => locateProvince({ focus: false })}
-                    size="sm"
-                    variant="ghost"
-                  >
-                    {location.status === "loading" ? (
-                      <Spinner data-icon="inline-start" />
-                    ) : (
-                      <IconMapPin data-icon="inline-start" />
-                    )}
-                    {location.status === "loading"
-                      ? "กำลังค้นหาตำแหน่ง…"
-                      : "ใช้ตำแหน่งของฉัน"}
-                  </Button>
-                )}
-                {location.status === "error" && (
-                  <output className="text-muted-foreground">
-                    {location.message}
-                  </output>
-                )}
-              </div>
-              {provinceMatches.length ? (
-                <ScrollArea className="h-[clamp(8rem,calc(100dvh-20rem),21rem)]">
-                  <FieldGroup className="grid grid-cols-2 gap-x-3 gap-y-1 p-1 pe-3">
-                    {provinceMatches.map(({ code, name }) => (
-                      <Field key={code} orientation="horizontal">
-                        <Checkbox
-                          checked={followed.includes(code)}
-                          id={`alert-province-${code}`}
-                          onCheckedChange={() => toggle(code)}
-                        />
-                        <FieldLabel
-                          className="min-h-9 py-1"
-                          htmlFor={`alert-province-${code}`}
-                        >
-                          {name}
+          <TabsContent className="min-h-0" value="settings">
+            <ScrollArea className="-mx-3 h-full">
+              <div className="flex flex-col gap-5 px-3 py-1.5">
+                <Card size="sm">
+                  <CardContent className="flex flex-col gap-3">
+                    <Field orientation="horizontal">
+                      <FieldContent>
+                        <FieldLabel htmlFor="arsenic-alert-device">
+                          แจ้งเตือนบนอุปกรณ์
                         </FieldLabel>
-                      </Field>
-                    ))}
-                  </FieldGroup>
-                </ScrollArea>
-              ) : (
-                <Empty className="border">
-                  <EmptyHeader>
-                    <EmptyDescription>ไม่พบจังหวัดที่ค้นหา</EmptyDescription>
-                  </EmptyHeader>
-                </Empty>
-              )}
-            </div>
-          </TabsContent>
-          <TabsContent className="min-h-0 overflow-y-auto p-1" value="device">
-            <FieldGroup className="gap-4">
-              <Field orientation="horizontal">
-                <FieldContent>
-                  <FieldLabel htmlFor="arsenic-alert-device">
-                    แจ้งเตือนบนอุปกรณ์
-                  </FieldLabel>
-                  <FieldDescription
-                    aria-live="polite"
-                    id="arsenic-alert-device-description"
-                  >
-                    {deviceMessage}
-                  </FieldDescription>
-                </FieldContent>
-                <Switch
-                  aria-describedby="arsenic-alert-device-description"
-                  checked={device}
-                  disabled={
-                    requesting ||
-                    testStatus === "sending" ||
-                    (!device &&
-                      (permission === "denied" ||
-                        permission === "unsupported" ||
-                        (!!publicKey && (!registration || workerError))))
-                  }
-                  id="arsenic-alert-device"
-                  onCheckedChange={(checked) =>
-                    checked ? void enableDevice() : update({ device: false })
-                  }
-                />
-              </Field>
-              {device &&
-                pushStatus === "error" &&
-                permission === "granted" &&
-                !workerError && (
-                  <Button
-                    className="self-start"
-                    disabled={requesting || testStatus === "sending"}
-                    onClick={() => void enableDevice()}
-                    size="sm"
-                    variant="outline"
-                  >
-                    ลองเชื่อมต่อใหม่
-                  </Button>
-                )}
-              <Button
-                className="self-start"
-                disabled={requesting || testStatus === "sending"}
-                onClick={() => void sendTestNotification()}
-                variant="outline"
-              >
-                {testStatus === "sending" ? (
-                  <Spinner data-icon="inline-start" />
-                ) : (
-                  <IconBell data-icon="inline-start" />
-                )}
-                ส่งแจ้งเตือนทดสอบ
-              </Button>
-              {testStatus === "sent" && (
-                <output className="text-muted-foreground">
-                  ส่งแจ้งเตือนทดสอบแล้ว
-                </output>
-              )}
-              {testStatus === "preview" && (
-                <Alert role="status">
-                  <IconBell />
-                  <AlertTitle>ตัวอย่างแจ้งเตือนในเว็บ</AlertTitle>
-                  <AlertDescription>{testNotification.body}</AlertDescription>
-                </Alert>
-              )}
-            </FieldGroup>
+                        <FieldDescription
+                          aria-live="polite"
+                          id="arsenic-alert-device-description"
+                        >
+                          {deviceMessage}
+                        </FieldDescription>
+                      </FieldContent>
+                      <Switch
+                        aria-describedby="arsenic-alert-device-description"
+                        checked={device}
+                        disabled={
+                          requesting ||
+                          testing ||
+                          !permission ||
+                          (!device &&
+                            (permission === "denied" ||
+                              permission === "unsupported" ||
+                              (!!publicKey && (!registration || workerError))))
+                        }
+                        id="arsenic-alert-device"
+                        onCheckedChange={(checked) => {
+                          setTestResult(undefined);
+                          if (checked) void enableDevice();
+                          else update({ device: false });
+                        }}
+                      />
+                    </Field>
+                    {publicKey &&
+                      (pushStatus === "subscribe-error" ||
+                        pushStatus === "sync-error") &&
+                      permission !== "denied" &&
+                      permission !== "unsupported" &&
+                      !workerError && (
+                        <Button
+                          className="self-start"
+                          disabled={requesting || testing}
+                          onClick={() => {
+                            if (pushStatus === "sync-error")
+                              setRefresh((value) => value + 1);
+                            else void enableDevice();
+                          }}
+                          size="sm"
+                          variant="outline"
+                        >
+                          <IconRefresh data-icon="inline-start" />
+                          เชื่อมต่อใหม่
+                        </Button>
+                      )}
+                    <div className="flex flex-col gap-1.5">
+                      <Button
+                        className="self-start"
+                        disabled={
+                          !pushActive ||
+                          !followed.length ||
+                          requesting ||
+                          testing
+                        }
+                        onClick={() => void sendTestNotification()}
+                        size="sm"
+                        variant="outline"
+                      >
+                        {testing ? (
+                          <Spinner data-icon="inline-start" />
+                        ) : (
+                          <IconBell data-icon="inline-start" />
+                        )}
+                        {testing ? "กำลังส่ง…" : "ส่งแจ้งเตือนทดสอบ"}
+                      </Button>
+                      <p className="text-muted-foreground text-xs">
+                        {followed.length
+                          ? "ใช้ข่าวหรือผลตรวจล่าสุดจากจังหวัดที่ติดตาม"
+                          : "เลือกจังหวัดด้านล่างเพื่อส่งทดสอบ"}
+                      </p>
+                      {testResult && (
+                        <Alert
+                          role="status"
+                          variant={testResult.error ? "destructive" : "default"}
+                        >
+                          <AlertDescription>
+                            {testResult.message}
+                          </AlertDescription>
+                        </Alert>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+                <section
+                  aria-labelledby="alert-provinces-title"
+                  className="flex flex-col gap-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-medium" id="alert-provinces-title">
+                      จังหวัดที่ติดตาม
+                    </h3>
+                    <Badge aria-live="polite" variant="secondary">
+                      {followed.length} จังหวัด
+                    </Badge>
+                  </div>
+                  <Field>
+                    <FieldLabel
+                      className="sr-only"
+                      htmlFor="alert-province-search"
+                    >
+                      ค้นหาจังหวัด
+                    </FieldLabel>
+                    <InputGroup>
+                      <InputGroupAddon>
+                        <IconSearch />
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        id="alert-province-search"
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder="ค้นหาจังหวัด"
+                        type="search"
+                        value={search}
+                      />
+                    </InputGroup>
+                  </Field>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {location.status === "found" && locationName ? (
+                      <>
+                        <p className="text-muted-foreground">{locationName}</p>
+                        <FollowProvinceButton code={location.code} />
+                      </>
+                    ) : (
+                      <Button
+                        disabled={location.status === "loading"}
+                        onClick={() => locateProvince({ focus: false })}
+                        size="sm"
+                        variant="ghost"
+                      >
+                        {location.status === "loading" ? (
+                          <Spinner data-icon="inline-start" />
+                        ) : (
+                          <IconMapPin data-icon="inline-start" />
+                        )}
+                        {location.status === "loading"
+                          ? "กำลังค้นหาตำแหน่ง…"
+                          : "ใช้ตำแหน่งของฉัน"}
+                      </Button>
+                    )}
+                    {location.status === "error" && (
+                      <output className="text-muted-foreground">
+                        {location.message}
+                      </output>
+                    )}
+                  </div>
+                  {provinceMatches.length ? (
+                    <FieldGroup className="grid grid-cols-2 gap-x-3 gap-y-0">
+                      {provinceMatches.map(({ code, name }) => (
+                        <Field key={code} orientation="horizontal">
+                          <Checkbox
+                            checked={followed.includes(code)}
+                            id={`alert-province-${code}`}
+                            onCheckedChange={() => toggle(code)}
+                          />
+                          <FieldLabel
+                            className="min-h-10 py-1"
+                            htmlFor={`alert-province-${code}`}
+                          >
+                            {name}
+                          </FieldLabel>
+                        </Field>
+                      ))}
+                    </FieldGroup>
+                  ) : (
+                    <Empty className="border">
+                      <EmptyHeader>
+                        <EmptyDescription>ไม่พบจังหวัดที่ค้นหา</EmptyDescription>
+                      </EmptyHeader>
+                    </Empty>
+                  )}
+                </section>
+              </div>
+            </ScrollArea>
           </TabsContent>
           <TabsContent className="min-h-0" value="alerts">
-            <ScrollArea className="h-[clamp(9rem,calc(100dvh-13rem),25rem)]">
-              <div className="flex flex-col gap-3 pe-2">
+            <ScrollArea className="-mx-3 h-full">
+              <div className="flex flex-col gap-3 px-3 py-1.5">
                 {feed?.scope !== followedKey && !feedError && (
                   <output className="flex items-center gap-2">
                     <Spinner /> กำลังโหลดรายการ
@@ -963,7 +1055,7 @@ export function AlertsDialog() {
                       {!followed.length && (
                         <EmptyContent>
                           <Button
-                            onClick={() => setTab("provinces")}
+                            onClick={() => setTab("settings")}
                             size="sm"
                             variant="outline"
                           >
@@ -983,7 +1075,7 @@ export function AlertsDialog() {
 }
 
 const maxQuestionLength = 1000;
-const mascotIcon = "/nuujang-small.png";
+const mascotIcon = "/nuujang-icon.png";
 const suggestions = [
   { text: "ผลตรวจสารหนูในน้ำผิวดิน เชียงราย", icon: IconMapPin },
   { text: "ปี 2568 เชียงใหม่ตรวจเจอสารหนูสูงสุดเท่าไร?", icon: IconChartLine },
@@ -1002,41 +1094,36 @@ function NuuAvatar() {
   return (
     <Avatar aria-hidden="true" size="lg">
       <AvatarImage alt="" className="object-contain p-1" src={mascotIcon} />
-      <AvatarFallback>
-        <IconDroplet className="size-4" />
-      </AvatarFallback>
     </Avatar>
   );
 }
 
 function ChatWelcome({ onAsk }: { onAsk: (question: string) => void }) {
   return (
-    <Empty className="gap-6 px-0 py-3 sm:py-6">
-      <EmptyHeader className="max-w-md">
-        <EmptyMedia className="mb-0 size-20 sm:size-24">
+    <Empty className="p-0">
+      <EmptyHeader>
+        <EmptyMedia className="size-32 sm:size-42">
           <Image
             alt=""
             className="h-auto w-full"
             height={1316}
-            src="/nuujang-smile.png"
+            src="/nuujang-cute.png"
             width={1195}
           />
         </EmptyMedia>
         <div className="flex flex-col gap-1.5">
           <EmptyTitle className="text-xl sm:text-2xl">
-            อยากให้หนูจังช่วยเรื่องอะไรคะ?
+            วันนี้ให้หนูจังช่วยคุณอย่างไรดีคะ?
           </EmptyTitle>
-          <EmptyDescription>
-            ค้นผลตรวจสารหนูย้อนหลังตามพื้นที่ หรือถามวิธีรับมือเมื่อสงสัยว่าน้ำปนเปื้อน
-          </EmptyDescription>
         </div>
       </EmptyHeader>
       <EmptyContent className="grid w-full max-w-lg grid-cols-1 gap-2 sm:grid-cols-2">
         {suggestions.map(({ text, icon: Icon }) => (
           <Button
-            className="h-auto min-h-12 w-full justify-start gap-2.5 whitespace-normal py-2 text-left"
+            className="h-auto min-h-12 w-full justify-start gap-2.5 whitespace-normal py-3 text-left"
             key={text}
             onClick={() => onAsk(text)}
+            size="lg"
             type="button"
             variant="outline"
           >
@@ -1250,22 +1337,18 @@ export function ChatDialog() {
       </ResponsiveDialogTrigger>
 
       <ResponsiveDialogContent
-        className="flex h-[min(46rem,calc(100dvh-3rem))] flex-col gap-0 overflow-hidden rounded-3xl p-0 motion-reduce:animate-none sm:max-w-176"
-        drawerBodyClassName="gap-0 p-0"
+        className="max-h-[calc(100dvh-3rem)] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden sm:max-w-2xl"
+        drawerBodyClassName="gap-0 px-0 pb-0"
         drawerClassName="h-[min(46rem,calc(100dvh-2rem))]"
-        initialFocus={closeButton}
-        showCloseButton={false}
       >
-        <ResponsiveDialogHeader className="shrink-0 gap-3 border-b px-4 py-3.5 max-md:items-center md:flex-row md:items-center md:px-6 md:text-left">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <ResponsiveDialogTitle ref={chatTitle} tabIndex={-1}>
-              คุยกับหนูจัง AI
-            </ResponsiveDialogTitle>
-            <ResponsiveDialogDescription className="text-xs">
-              ผลตรวจสารหนูและวิธีรับมือ
-            </ResponsiveDialogDescription>
-          </div>
-          {latest && (
+        <ResponsiveDialogHeader className="shrink-0">
+          <ResponsiveDialogTitle ref={chatTitle} tabIndex={-1}>
+            คุยกับหนูจัง AI
+          </ResponsiveDialogTitle>
+          <ResponsiveDialogDescription>
+            ผู้ช่วยตอบคําถามเกี่ยวกับสารหนูและวิธีรับมือ
+          </ResponsiveDialogDescription>
+          {/* {latest && (
             <Button
               aria-label="เริ่มบทสนทนาใหม่"
               disabled={pending}
@@ -1281,19 +1364,7 @@ export function ChatDialog() {
               <IconPlus />
               แชทใหม่
             </Button>
-          )}
-          <ResponsiveDialogClose
-            render={
-              <Button
-                aria-label="ปิดแชต"
-                ref={closeButton}
-                size="icon"
-                variant="ghost"
-              />
-            }
-          >
-            <IconX />
-          </ResponsiveDialogClose>
+          )} */}
         </ResponsiveDialogHeader>
 
         <MessageScrollerProvider
@@ -1342,7 +1413,7 @@ export function ChatDialog() {
                       <MessageAvatar className="hidden self-start sm:block">
                         <NuuAvatar />
                       </MessageAvatar>
-                      <MessageContent className="gap-1.5">
+                      <MessageContent>
                         <MessageHeader>หนูจัง</MessageHeader>
                         <ReplyContent
                           onRetry={
@@ -1367,9 +1438,9 @@ export function ChatDialog() {
           </MessageScroller>
         </MessageScrollerProvider>
 
-        <DialogFooter className="block shrink-0 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:pb-[max(env(safe-area-inset-bottom),calc(0.75rem+var(--drawer-keyboard-inset,0px)))] md:px-6">
+        <ResponsiveDialogFooter className="w-full shrink-0 sm:justify-center">
           <form
-            className="grid gap-2"
+            className="grid w-full gap-2"
             onSubmit={(event) => {
               event.preventDefault();
               void ask(draft);
@@ -1378,16 +1449,14 @@ export function ChatDialog() {
             <Field>
               <InputGroup>
                 <InputGroupTextarea
-                  aria-label="คำถามถึงหนูจัง"
-                  className="max-h-28 min-h-12 px-3 py-3"
+                  className="field-sizing-content flex max-h-28 min-h-12 w-full resize-none rounded-md bg-transparent px-3 py-2.5 text-base outline-none transition-[color,box-shadow] md:text-sm"
                   maxLength={maxQuestionLength}
                   onChange={(event) => setDraft(event.target.value)}
                   onKeyDown={(event) => {
                     if (
                       event.key !== "Enter" ||
                       event.shiftKey ||
-                      event.nativeEvent.isComposing ||
-                      event.keyCode === 229
+                      event.nativeEvent.isComposing
                     )
                       return;
                     event.preventDefault();
@@ -1398,26 +1467,25 @@ export function ChatDialog() {
                   rows={1}
                   value={draft}
                 />
-                <InputGroupAddon
-                  align="inline-end"
-                  className="self-end px-2.5 py-2"
-                >
+                <InputGroupAddon align="block-end">
                   {pending ? (
                     <InputGroupButton
                       aria-label="หยุดค้นหา"
+                      className="ml-auto"
                       onClick={() => {
                         stop();
                         input.current?.focus();
                       }}
                       size="icon-sm"
                       type="button"
-                      variant="secondary"
+                      variant="default"
                     >
                       <IconSquareFilled />
                     </InputGroupButton>
                   ) : (
                     <InputGroupButton
                       aria-label="ส่งคำถาม"
+                      className="ml-auto"
                       disabled={!draft.trim()}
                       size="icon-sm"
                       type="submit"
@@ -1429,11 +1497,11 @@ export function ChatDialog() {
                 </InputGroupAddon>
               </InputGroup>
             </Field>
-            <p className="flex items-center justify-center gap-1.5 text-muted-foreground text-xs leading-relaxed">
-              ผลตรวจย้อนหลังใช้รับรองความปลอดภัยของน้ำในปัจจุบันไม่ได้
+            <p className="mt-2 text-center text-muted-foreground text-xs">
+              หนูจังไม่สามารถพยากรณ์ล่วงหน้า และอาจเกิดข้อผิดพลาดได้
             </p>
           </form>
-        </DialogFooter>
+        </ResponsiveDialogFooter>
       </ResponsiveDialogContent>
     </ResponsiveDialog>
   );

@@ -21,7 +21,7 @@ export const alertLevelLabels = {
 export function alertNotification(alert: ArsenicAlert) {
   return {
     title: `สารหนู · ${alertLevelLabels[alert.level]}`,
-    body: `${alert.amount} · ${alert.location}${alert.date ? ` · ${alert.date}` : ""}\nวิธีรับมือ: ${alert.advice}`,
+    body: `${alert.title}\n${alert.amount} · ${alert.location}${alert.date ? ` · ${alert.date}` : ""}\nวิธีรับมือ: ${alert.advice}`,
     tag: alert.id,
     url: `/?arsenicAlert=${alert.id}`,
   };

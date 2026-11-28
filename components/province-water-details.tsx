@@ -72,12 +72,6 @@ import {
 import { WaterUseGuide } from "./water-use-guide";
 
 const pageSize = 10;
-const levelBadgeClasses = {
-  safe: "bg-emerald-50 text-emerald-700",
-  threshold: "bg-blue-50 text-blue-700",
-  risk: "bg-yellow-50 text-yellow-700",
-  danger: "bg-red-50 text-red-700",
-};
 
 function SamplingPoint({ entry }: { entry: Measurement }) {
   const { site, river, station, district } = entry;
@@ -280,11 +274,15 @@ export function ProvinceWaterDetails({
 
   return (
     <Tabs
-      className="group/province-results gap-4 lg:has-data-province-result-details:grid lg:has-data-province-result-details:max-h-[60vh] lg:has-data-province-result-details:grid-cols-[min(var(--container-xl,36rem),calc(100%-21.5rem))_minmax(0,1fr)] lg:has-data-province-result-details:grid-rows-[auto_minmax(0,1fr)] lg:has-data-province-result-details:gap-x-6"
+      className="group/province-results gap-4 lg:has-data-province-result-details:grid lg:has-data-province-result-details:h-full lg:has-data-province-result-details:grid-cols-[min(var(--container-xl,36rem),calc(100%-21.5rem))_minmax(0,1fr)] lg:has-data-province-result-details:grid-rows-[auto_minmax(0,1fr)] lg:has-data-province-result-details:gap-x-6"
       defaultValue={initialTab ?? preset}
     >
       <TabsList className="grid w-full grid-cols-2 gap-1 group-data-horizontal/tabs:h-auto sm:grid-cols-4 sm:*:px-3 lg:group-has-data-province-result-details/province-results:z-10 lg:group-has-data-province-result-details/province-results:col-start-1 lg:group-has-data-province-result-details/province-results:row-start-1">
-        <TabsTrigger className="min-h-8" value="arsenic">
+        <TabsTrigger
+          className="min-h-8"
+          data-surface-water-tab=""
+          value="arsenic"
+        >
           น้ำผิวดิน
         </TabsTrigger>
         <TabsTrigger className="min-h-8" value="rivers">
@@ -385,7 +383,12 @@ export function ProvinceWaterDetails({
                 {level && (
                   <ItemActions className="shrink-0 self-start">
                     <Badge
-                      className={levelBadgeClasses[level]}
+                      className={
+                        level === "safe" || level === "risk"
+                          ? "text-neutral-950"
+                          : "text-white"
+                      }
+                      style={{ backgroundColor: arsenicLevelColors[level] }}
                       variant="secondary"
                     >
                       {levels[level].label}

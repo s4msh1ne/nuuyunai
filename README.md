@@ -1,96 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NuuYuNai
 
-## Getting Started
+แผนที่ผลตรวจสารหนูและข้อมูลที่เกี่ยวข้องในประเทศไทย ดูย้อนหลังตามจังหวัดหรือสถานี สำรวจข้อมูลแม่น้ำชายแดน ผลตรวจในคน ดิน ข้าวและพืชผัก อ่านข่าวในพื้นที่ หรือติดตามจังหวัดเพื่อรับแจ้งเตือนเมื่อมีรายการใหม่
 
-First, run the development server:
+สีของจังหวัดในชั้นสารหนูในน้ำอ้างอิงค่าสูงสุดที่วัดเป็นตัวเลขได้ในชุดข้อมูล ผลตรวจแต่ละรายการอธิบายตัวอย่าง ณ จุดและช่วงเวลาที่เก็บเท่านั้น หากนำข้อมูลไปอ้างอิง ให้ตรวจหน่วย วันที่ และรายงานต้นทางประกอบ [รายละเอียดชุดข้อมูล](arsenic_dataset/README_TH.md)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## รันบนเครื่อง
+
+ใช้ [Bun](https://bun.sh/) และ Node.js 22.13 ขึ้นไป ถ้าใช้ runtime ใน Dockerfile ให้รันตามหัวข้อ [Docker](#docker) ได้เลย
+
+```sh
+bun install --frozen-lockfile
+bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+เปิด [localhost:3000](http://localhost:3000) แผนที่และรายการข่าวใช้ข้อมูลใน repo จึงเปิดดูได้โดยไม่ต้องตั้ง API key
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```sh
+bun run build
+```
 
-## อัปเดตผลตรวจบนแผนที่
+## แชตหนูจัง
 
-แผนที่สร้างจาก `arsenic_dataset/arsenic_dataset.csv` และแสดงค่าสารหนูในน้ำผิวดินที่ระบุจังหวัดได้ รายการ ND และค่าที่รายงานเป็นขีดจำกัดดูได้ในประวัติ สีของจังหวัดอ้างอิงค่าสูงสุดที่วัดเป็นตัวเลขในชุดข้อมูล
+แชตค้นผลตรวจจากชุดข้อมูลบนเซิร์ฟเวอร์และใช้โมเดลช่วยตีความคำถามหรือเรียบเรียงคำตอบ เลือกใช้ Gemini API หรือโมเดลในเครื่องได้
 
-แผนที่และแชตใช้ชื่อจุดเก็บตัวอย่าง ชื่อแหล่งน้ำ และคำแก้จากการอ่าน PDF จาก `arsenic_dataset/arsenic_place_names.json` โดยอ้างอิงทะเบียนสถานีและรายงานต้นทาง
+**Gemini** สร้างคีย์ใน [Google AI Studio](https://aistudio.google.com/apikey) แล้วใส่ใน `.env.local`
 
-หลังอัปเดต CSV ให้รันจากโฟลเดอร์โปรเจกต์ใน PowerShell แล้วบันทึกไฟล์ JSON ที่สร้างใหม่พร้อมกัน
+```dotenv
+GEMINI_API_KEY=your_api_key
+# GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+ค่าเริ่มต้นคือ `gemini-3.5-flash-lite` ระบบลอง `gemini-3.1-flash-lite` เมื่อรุ่นหลักตอบ 503 หรือหมดเวลารอ ถ้าระบุ `GEMINI_MODEL` ระบบจะใช้ Gemini รุ่นที่ระบุ เมื่อ Gemini ใช้งานไม่ได้ ระบบจะลองโมเดลในเครื่อง และยังแสดงผลจากชุดข้อมูลโดยตรงได้เมื่อค้นข้อมูลสำเร็จ
+
+**โมเดลในเครื่อง** ติดตั้ง [llama.cpp](https://github.com/ggml-org/llama.cpp/releases) แล้วเปิดเซิร์ฟเวอร์อีกหน้าต่างหนึ่ง
+
+```sh
+llama-server -hf lmstudio-community/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M --alias nuu-arsenic --host 127.0.0.1 --port 8081 -c 4096 -np 1 --no-webui
+```
+
+แอปเรียก `http://127.0.0.1:8081` และใช้ชื่อ `nuu-arsenic` เป็นค่าเริ่มต้น เปลี่ยนได้ผ่าน `ARSENIC_MODEL_URL` และ `ARSENIC_MODEL` ถ้า Next.js รันใน container ให้ใช้ URL ที่ container เข้าถึงได้
+
+เมื่อต้องการใช้ชุดข้อมูลแชตจากโฟลเดอร์อื่น ให้ตั้ง `ARSENIC_DATA_DIR` ไปยังโฟลเดอร์ที่มี `arsenic_dataset.csv`, `station_registry.csv`, `source_inventory.csv` และ `arsenic_place_names.json` หากมี การเปลี่ยนค่านี้มีผลกับแชต ส่วนแผนที่ใช้ JSON ที่สร้างจากขั้นตอนด้านล่าง
+
+## แจ้งเตือนตามจังหวัด
+
+เปิด **กระดิ่ง → ตั้งค่า** เพื่อเลือกจังหวัดและเปิดแจ้งเตือน การเลือกจังหวัดและการอนุญาตตำแหน่งเป็นคนละขั้นตอน ผู้ใช้เลือกจังหวัดเองได้
+
+ค่าเริ่มต้นรองรับการแจ้งเตือนขณะเปิดเว็บ สำหรับการแจ้งเตือนแม้ปิดแท็บ ให้ตั้งค่า Web Push บนเซิร์ฟเวอร์ เปิดเว็บผ่าน HTTPS หรือทดสอบบนเครื่องเดียวกันผ่าน `http://localhost` แล้วอนุญาตแจ้งเตือนในเบราว์เซอร์ สำหรับ iPhone และ iPad ให้เพิ่มเว็บลงหน้าจอโฮมแล้วเปิดจากไอคอนนั้น
+
+สร้าง VAPID key และ secret สำหรับตัวส่งแจ้งเตือน
+
+```sh
+bunx web-push generate-vapid-keys
+bun -e "console.log(crypto.randomUUID())"
+```
+
+ใส่ค่าที่ได้ใน `.env.local` สำหรับรันบนเครื่อง หรือใน environment ของเซิร์ฟเวอร์ แล้วเริ่มแอปใหม่
+
+```dotenv
+ARSENIC_VAPID_PUBLIC_KEY=your_public_key
+ARSENIC_VAPID_PRIVATE_KEY=your_private_key
+ARSENIC_VAPID_SUBJECT=mailto:admin@example.org
+ARSENIC_PUSH_DB=./.arsenic/push.sqlite
+ARSENIC_PUSH_SECRET=your_generated_secret
+```
+
+กด **ส่งแจ้งเตือนทดสอบ** เพื่อส่งข่าวหรือผลตรวจล่าสุดจากจังหวัดที่ติดตามไปยังอุปกรณ์นี้ เมื่อกดแจ้งเตือน เว็บจะเปิดรายการต้นทาง
+
+เซิร์ฟเวอร์ที่เปิดค้างไว้ตรวจรายการใหม่ประมาณทุกหนึ่งนาที ถ้าโฮสต์พักโปรเซสระหว่างคำขอ ให้ตั้งงานภายนอกให้เรียก `POST /api/arsenic/alerts/dispatch` พร้อม header `Authorization: Bearer <ARSENIC_PUSH_SECRET>` เก็บไฟล์ SQLite และ VAPID key ชุดเดิมไว้ระหว่าง deploy เพื่อให้การติดตามเดิมยังใช้งานได้
+
+## อัปเดตข้อมูล
+
+| ต้องการอัปเดต | ไฟล์หรือขั้นตอน |
+| --- | --- |
+| ผลตรวจสารหนูในน้ำบนแผนที่ | แก้ `arsenic_dataset/arsenic_dataset.csv` และตรวจชื่อสถานีหรือแหล่งน้ำใน `arsenic_dataset/arsenic_place_names.json` จากนั้นรันสคริปต์นำเข้าด้านล่าง |
+| ข่าวรายจังหวัด | แก้ [lib/arsenic-news.ts](lib/arsenic-news.ts) พร้อมรหัสจังหวัดและลิงก์ต้นทาง ถ้าข่าวมีค่าตรวจ ให้ใส่จุดตรวจและค่าใน `waterResults` ของจังหวัดนั้น |
+| ชั้นข้อมูลและขอบเขตแผนที่ | รัน `python scripts/build-site-data.py` ด้วย Shapely 2.1 ขึ้นไป ใช้ `--boundaries-only` หากต้องการสร้างเฉพาะขอบเขตจังหวัดและอำเภอ |
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-arsenic-map.ps1
 ```
 
-## แจ้งเตือนสารหนูตามจังหวัด
+สคริปต์นำเข้าสร้าง `lib/thailand-arsenic-measurements.json` ให้ตรวจ diff และเก็บ CSV กับ JSON รุ่นเดียวกันเมื่อส่งการเปลี่ยนแปลง ข่าวและผลตรวจชุดใหม่จะเข้าแอปหลัง deploy
 
-กดไอคอนกระดิ่งหรือเปิดรายละเอียดจังหวัดเพื่อเริ่มติดตาม การอนุญาตตำแหน่งและการแจ้งเตือนแยกจากกันและข้ามได้ เบราว์เซอร์ใช้ตำแหน่งเพื่อหาจังหวัด และบันทึกเฉพาะจังหวัดที่ผู้ใช้เลือกติดตาม
+ดูที่มาและข้อจำกัดใน [คู่มือชุดข้อมูลสารหนู](arsenic_dataset/README_TH.md) และ [แหล่งข้อมูลของชั้นแผนที่](arsenic_dataset/peoples_party/SOURCES.md)
 
-รายการแจ้งเตือนใช้ข่าวจาก `lib/arsenic-news.ts` และค่าสูงสุดที่วัดเป็นตัวเลขได้ในแต่ละรายงานของจังหวัดจากชุดข้อมูลแผนที่ ข่าวที่มีผลตรวจน้ำระบุ `waterResults` ตามรหัสจังหวัด โดยใส่ `location` และ `valueMgL` จากแหล่งข่าวเดียวกัน รายการที่ไม่มีตัวเลขจะแสดงว่ายังประเมินระดับไม่ได้ เกณฑ์เปรียบเทียบสารหนูอยู่ที่ 0.01 mg/L โดยระดับต่ำกว่าเกณฑ์ใช้เฉพาะกับตัวอย่างที่ตรวจ [เกณฑ์อ้างอิงและคำแนะนำของ WHO](https://www.who.int/news-room/fact-sheets/detail/arsenic)
+## Docker
 
-เมื่อไม่ได้ตั้งค่า Web Push ผู้ใช้ยังดูรายการและเปิดรับการแจ้งเตือนขณะเปิดเว็บได้ สำหรับการแจ้งเตือนหลังปิดเว็บ ให้รัน Next.js บน Node.js 22.13 ขึ้นไป ใช้ HTTPS และเก็บฐานข้อมูล SQLite บนดิสก์ถาวรของเซิร์ฟเวอร์ สำหรับ iOS ให้เปิดเว็บจากไอคอนที่เพิ่มไว้บนหน้าจอโฮม
+[Dockerfile](Dockerfile) สร้าง Next.js แบบ standalone และรวมไฟล์ static ให้พร้อมเสิร์ฟ ตัวอย่างนี้เปิดพอร์ตเฉพาะบนเครื่องโฮสต์เพื่อใช้หลัง reverse proxy ที่ให้บริการ HTTPS
 
-สร้าง VAPID key ด้วย `bunx web-push generate-vapid-keys` แล้วตั้งค่าในสภาพแวดล้อมเซิร์ฟเวอร์หรือ `.env.local`
-
-```dotenv
-ARSENIC_VAPID_PUBLIC_KEY=...
-ARSENIC_VAPID_PRIVATE_KEY=...
-ARSENIC_VAPID_SUBJECT=mailto:admin@example.org
-ARSENIC_PUSH_DB=./.arsenic/push.sqlite
-ARSENIC_PUSH_SECRET=...
+```sh
+docker build -t nuuyunai .
+docker run --rm --name nuuyunai -p 127.0.0.1:3000:3000 --env-file .env.local --mount type=volume,source=nuuyunai-push,target=/app/.arsenic nuuyunai
 ```
 
-เริ่ม Next.js ใหม่ แล้วตั้งงานตามเวลาให้ส่ง `POST /api/arsenic/alerts/dispatch` พร้อม header `Authorization: Bearer <ARSENIC_PUSH_SECRET>` เช่น ทุกหนึ่งนาที งานแต่ละรอบส่งได้สูงสุด 25 รายการ เมื่อเพิ่มข่าวหรืออัปเดตชุดข้อมูลให้ deploy เว็บใหม่ งานตามเวลาจะส่งเฉพาะรายการที่เพิ่มหลังเริ่มติดตามและลองใหม่หากส่งไม่สำเร็จ การตั้งค่านี้ต้องใช้โฮสต์ที่รองรับดิสก์ถาวร
-
-## รันแชตหนูจังในเครื่อง
-
-รัน `bun run dev` จากโฟลเดอร์โปรเจกต์ แล้วกด «คุยกับหนูจัง AI» Next.js ให้บริการทั้งหน้าเว็บและ `POST /api/arsenic/chat` ซึ่งค้นผลตรวจย้อนหลังจาก CSV ใน `arsenic_dataset` โดยตรง
-
-ถ้าใช้ชุดข้อมูลอื่น ให้ตั้ง `ARSENIC_DATA_DIR` เป็นพาธไปยังโฟลเดอร์ที่มี `arsenic_dataset.csv`, `station_registry.csv`, `source_inventory.csv` และ `arsenic_place_names.json` (ถ้ามี) แล้วเริ่ม Next.js ใหม่
-
-สำหรับการใช้โมเดลในเครื่อง ใช้ `llama-server` จาก [llama.cpp](https://github.com/ggml-org/llama.cpp/releases) กับโมเดล Qwen3-4B-Instruct-2507 (~2.5 GB) เปิดอีกหน้าต่างแล้วรัน
-
-```powershell
-llama-server -hf lmstudio-community/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M --alias nuu-arsenic --host 127.0.0.1 --port 8081 -c 4096 -np 1 --no-webui --cors-origins localhost
-```
-
-หากใช้ URL หรือชื่อโมเดลในเครื่องที่ต่างออกไป ให้ตั้ง `ARSENIC_MODEL_URL` และ `ARSENIC_MODEL` ใน `.env.local` ที่รากโปรเจกต์
-
-### ใช้ Gemini API
-
-สร้าง API key ใน [Google AI Studio](https://aistudio.google.com/apikey) แล้วใส่คีย์ใน `.env.local` ที่รากโปรเจกต์
-
-```dotenv
-GEMINI_API_KEY=YOUR_API_KEY
-# ค่าเริ่มต้นคือ gemini-3.5-flash-lite หากต้องการเปลี่ยนจึงค่อยตั้งบรรทัดนี้
-# GEMINI_MODEL=gemini-3.5-flash-lite
-```
-
-เริ่ม Next.js ใหม่เพื่อโหลดคีย์ แชตส่งคำถามและประวัติที่ตอบแล้วสูงสุด 6 รอบให้ Gemini Interactions API โดยตั้ง `store: false` สำหรับคำถามผลตรวจ Next.js จะส่งข้อมูลที่ค้นพบให้โมเดลเรียบเรียงคำตอบ คำแนะนำเรื่องสารหนูอ้างอิง WHO และ CDC
-
-หากโมเดลเริ่มต้นตอบ HTTP 503 หรือหมดเวลารอ ระบบจะลอง `gemini-3.1-flash-lite` ก่อนใช้โมเดลในเครื่อง เมื่อตั้ง `GEMINI_MODEL` ระบบจะใช้โมเดล Gemini ที่ระบุ สำหรับคำถามที่ค้นข้อมูลได้ ถ้าโมเดลเรียบเรียงคำตอบไม่ได้ แชตจะแสดงผลจากชุดข้อมูลโดยตรง
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+ตัวอย่างใช้ `ARSENIC_PUSH_DB=./.arsenic/push.sqlite` และเก็บฐานข้อมูลใน named volume หากรันเฉพาะแผนที่และข่าว ตัด `--env-file` และ `--mount` ออกได้

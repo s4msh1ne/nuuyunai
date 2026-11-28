@@ -81,9 +81,97 @@ async function database(path: string) {
       alert TEXT REFERENCES alerts(id), next_attempt INTEGER,
       PRIMARY KEY (endpoint, alert)
     );
+    CREATE TABLE IF NOT EXISTS test_deliveries (
+      endpoint TEXT PRIMARY KEY REFERENCES subscriptions ON DELETE CASCADE,
+      next_attempt INTEGER NOT NULL
+    );
     CREATE INDEX IF NOT EXISTS alerts_by_province ON alerts(province, sequence);
   `);
   return db;
+}
+
+async function sendAlert(
+  config: NonNullable<ReturnType<typeof pushConfig>>,
+  subscription: PushSubscription,
+  notification: ReturnType<typeof alertNotification>,
+  ttl: number,
+) {
+  await sendNotification(subscription, JSON.stringify(notification), {
+    vapidDetails: config,
+    timeout: 8_000,
+    topic: notification.tag,
+    TTL: ttl,
+  });
+}
+
+function removeExpiredSubscription(
+  db: DatabaseSync,
+  endpoint: string,
+  error: unknown,
+) {
+  const status = (error as Partial<WebPushError> | undefined)?.statusCode;
+  if (status !== 404 && status !== 410) return false;
+  db.prepare("DELETE FROM subscriptions WHERE endpoint = ?").run(endpoint);
+  return true;
+}
+
+export async function sendTestAlert(
+  config: NonNullable<ReturnType<typeof pushConfig>>,
+  subscription: PushSubscription,
+) {
+  const db = await database(config.path);
+  const { endpoint, keys } = subscription;
+  try {
+    db.exec("BEGIN IMMEDIATE");
+    const stored = db
+      .prepare(`
+        SELECT subscription FROM subscriptions
+        WHERE endpoint = ? AND auth = ?
+        AND json_extract(subscription, '$.keys.p256dh') = ?
+      `)
+      .get(endpoint, keys.auth, keys.p256dh);
+    if (!stored) return 403;
+    const followed = new Set(
+      db
+        .prepare("SELECT province FROM follows WHERE endpoint = ?")
+        .all(endpoint)
+        .map(({ province }) => province),
+    );
+    const latest = arsenicAlerts.find(({ provinceCode }) =>
+      followed.has(provinceCode),
+    );
+    if (!latest) return 404;
+
+    const now = Date.now();
+    const claim = db
+      .prepare(`
+      INSERT INTO test_deliveries VALUES (?, ?)
+      ON CONFLICT(endpoint) DO UPDATE SET next_attempt = excluded.next_attempt
+      WHERE test_deliveries.next_attempt <= ?
+    `)
+      .run(endpoint, now + 30_000, now);
+    db.exec("COMMIT");
+    if (!claim.changes) return 429;
+
+    const notification = alertNotification(latest);
+    try {
+      await sendAlert(
+        config,
+        subscription,
+        {
+          ...notification,
+          title: `ทดสอบ · ${notification.title}`,
+          tag: "arsenic-test",
+        },
+        300,
+      );
+      return 204;
+    } catch (error) {
+      return removeExpiredSubscription(db, endpoint, error) ? 410 : 502;
+    }
+  } finally {
+    db.close();
+  }
 }
 
 function publishFeed(db: DatabaseSync) {
@@ -180,28 +268,18 @@ export async function dispatchAlerts(
       deliveries.map(async ({ endpoint, subscription, id, payload }) => {
         try {
           const alert: ArsenicAlert = JSON.parse(payload);
-          await sendNotification(
+          await sendAlert(
+            config,
             JSON.parse(subscription),
-            JSON.stringify(alertNotification(alert)),
-            {
-              vapidDetails: config,
-              timeout: 8_000,
-              topic: id,
-              TTL: 86_400,
-            },
+            alertNotification(alert),
+            86_400,
           );
           db.prepare(
             "UPDATE deliveries SET next_attempt = NULL WHERE endpoint = ? AND alert = ?",
           ).run(endpoint, id);
           delivered++;
         } catch (error) {
-          const status = (error as Partial<WebPushError> | undefined)
-            ?.statusCode;
-          if (status === 404 || status === 410) {
-            db.prepare("DELETE FROM subscriptions WHERE endpoint = ?").run(
-              endpoint,
-            );
-          }
+          removeExpiredSubscription(db, endpoint, error);
           failed++;
         }
       }),
@@ -210,4 +288,25 @@ export async function dispatchAlerts(
   } finally {
     db.close();
   }
+}
+
+// Keep at most one dispatch loop in this server process, including on dev reloads.
+const dispatcher = globalThis as typeof globalThis & {
+  arsenicAlertDispatcher?: ReturnType<typeof setTimeout>;
+};
+
+export function startAlertDispatcher() {
+  const config = pushConfig();
+  if (!config || dispatcher.arsenicAlertDispatcher) return;
+
+  const run = async () => {
+    try {
+      await dispatchAlerts(config);
+    } catch {
+      console.error("Could not dispatch arsenic alerts.");
+    } finally {
+      dispatcher.arsenicAlertDispatcher = setTimeout(run, 60_000).unref();
+    }
+  };
+  dispatcher.arsenicAlertDispatcher = setTimeout(run, 60_000).unref();
 }

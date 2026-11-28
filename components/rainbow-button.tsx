@@ -1,4 +1,3 @@
-import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import React from "react";
 
@@ -35,26 +34,20 @@ const rainbowButtonVariants = cva(
   },
 );
 
-interface RainbowButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof rainbowButtonVariants> {
-  asChild?: boolean;
-}
+type RainbowButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
+  VariantProps<typeof rainbowButtonVariants>;
 
 const RainbowButton = React.forwardRef<HTMLButtonElement, RainbowButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
-    return (
-      <Comp
-        className={cn(rainbowButtonVariants({ variant, size, className }))}
-        data-slot="button"
-        ref={ref}
-        {...props}
-      />
-    );
-  },
+  ({ className, variant, size, ...props }, ref) => (
+    <button
+      className={cn(rainbowButtonVariants({ variant, size, className }))}
+      data-slot="button"
+      ref={ref}
+      {...props}
+    />
+  ),
 );
 
 RainbowButton.displayName = "RainbowButton";
 
-export { RainbowButton, rainbowButtonVariants, type RainbowButtonProps };
+export { RainbowButton };

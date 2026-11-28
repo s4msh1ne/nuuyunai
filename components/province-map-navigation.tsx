@@ -5,7 +5,6 @@ import {
   type ReactNode,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -35,10 +34,10 @@ export function ProvinceMapNavigationProvider({
     status: "idle",
   });
   const loading = useRef(false);
-  const locate = useCallback((options: { focus?: boolean }, silent = false) => {
+  const locateProvince = useCallback((options: { focus?: boolean } = {}) => {
     function fail(message: string) {
       loading.current = false;
-      setLocation(silent ? { status: "idle" } : { status: "error", message });
+      setLocation({ status: "error", message });
     }
 
     if (loading.current) return;
@@ -82,24 +81,6 @@ export function ProvinceMapNavigationProvider({
       fail("ระบุตำแหน่งไม่ได้ กรุณาลองอีกครั้ง");
     }
   }, []);
-  const locateProvince = useCallback(
-    (options: { focus?: boolean } = {}) => locate(options),
-    [locate],
-  );
-  useEffect(() => {
-    let mounted = true;
-    if (!window.isSecureContext || !navigator.permissions?.query) return;
-    void navigator.permissions
-      .query({ name: "geolocation" })
-      .then((permission) => {
-        if (mounted && permission.state === "granted")
-          locate({ focus: false }, true);
-      })
-      .catch(() => {});
-    return () => {
-      mounted = false;
-    };
-  }, [locate]);
   const navigation = useMemo(
     () => ({
       request,

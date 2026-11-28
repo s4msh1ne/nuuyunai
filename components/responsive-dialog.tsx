@@ -12,6 +12,7 @@ import {
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -21,6 +22,7 @@ import {
   DrawerClose,
   DrawerContent,
   DrawerDescription,
+  DrawerFooter,
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
@@ -135,6 +137,13 @@ export function ResponsiveDialogTitle(
 ) {
   const Title = useContext(DrawerMode) ? DrawerTitle : DialogTitle;
   return <Title {...props} />;
+}
+
+export function ResponsiveDialogFooter(
+  props: ComponentProps<typeof DrawerFooter>,
+) {
+  const Footer = useContext(DrawerMode) ? DrawerFooter : DialogFooter;
+  return <Footer {...props} />;
 }
 
 export function ResponsiveDialogDescription(

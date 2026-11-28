@@ -14,7 +14,11 @@ import {
   useRef,
   useState,
 } from "react";
-import { MapDialog, type MapDialogState } from "@/components/dialogs";
+import {
+  AlertsDialog,
+  MapDialog,
+  type MapDialogState,
+} from "@/components/dialogs";
 import { type PresetId, useMapPreset } from "@/components/map-presets";
 import { useProvinceMapNavigation } from "@/components/province-map-navigation";
 import { Button } from "@/components/ui/button";
@@ -23,7 +27,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { arsenicLevelColors } from "@/lib/arsenic-map";
 import {
   getLevel,
@@ -309,6 +313,7 @@ function clampMap(
 export default function Home() {
   const { focusProvince, request } = useProvinceMapNavigation();
   const { preset } = useMapPreset();
+  const { open: sidebarOpen } = useSidebar();
   const showBorderRivers = preset === "rivers";
   const fullView = showBorderRivers ? riverFullView : defaultFullView;
   const fullViewRef = useRef(fullView);
@@ -1049,12 +1054,15 @@ export default function Home() {
             </g>
           </svg>
           <MapLegend preset={preset} />
-          <SidebarTrigger
-            aria-label="เปิดรายการจังหวัด"
-            className="absolute top-3 left-3 z-1 rounded-lg bg-background md:hidden dark:bg-background"
-            size="icon"
-            variant="outline"
-          />
+          <div className="absolute top-3 left-3 z-1 flex flex-col items-center gap-2">
+            <SidebarTrigger
+              aria-label="เปิดรายการจังหวัด"
+              className={cn(sidebarOpen && "md:hidden")}
+              size="icon"
+              variant="outline"
+            />
+            <AlertsDialog />
+          </div>
         </div>
       </div>
 
@@ -1068,7 +1076,7 @@ function MapLegend({ preset }: { preset: PresetId }) {
 
   return (
     <Collapsible
-      className="absolute bottom-3 left-3 w-fit max-w-[calc(100%-1.5rem)] rounded-2xl border bg-background shadow-sm"
+      className="absolute bottom-3 left-3 w-fit max-w-[calc(100%-1.5rem)] rounded-2xl border bg-background"
       defaultOpen
     >
       <CollapsibleTrigger

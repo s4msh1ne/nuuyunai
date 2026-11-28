@@ -2,7 +2,7 @@
 
 import {
   IconCurrentLocation,
-  IconDroplet,
+  IconLayoutSidebarLeftCollapse,
   IconSearch,
 } from "@tabler/icons-react";
 import Image from "next/image";
@@ -10,11 +10,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { useProvinceMapNavigation } from "@/components/province-map-navigation";
 import { Button } from "@/components/ui/button";
-import { Item, ItemContent, ItemTitle } from "@/components/ui/item";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -28,8 +26,6 @@ import {
 } from "@/components/ui/sidebar";
 import { arsenicLevelColors } from "@/lib/arsenic-map";
 import {
-  formatMeasurement,
-  formatMeasurementPeriod,
   getLevel,
   levels,
   measurementsByProvince,
@@ -59,7 +55,6 @@ function ProvinceRow({
   onOpen,
 }: {
   province: (typeof provinces)[number];
-  levelLabel?: string;
   onOpen: (code: string) => void;
 }) {
   return (
@@ -91,8 +86,9 @@ function ProvinceRow({
 }
 
 export default function AppSidebar() {
-  const { focusProvince, location } = useProvinceMapNavigation();
-  const { isMobile, setOpenMobile } = useSidebar();
+  const { focusProvince, location, locateProvince } =
+    useProvinceMapNavigation();
+  const { isMobile, setOpenMobile, toggleSidebar } = useSidebar();
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
   const matches = provinces.filter(({ name }) => name.includes(query));
@@ -110,7 +106,7 @@ export default function AppSidebar() {
     <Sidebar collapsible="offcanvas" variant="inset">
       <SidebarHeader>
         <SidebarMenu>
-          <SidebarMenuItem>
+          <SidebarMenuItem className="flex">
             <SidebarMenuButton
               className="data-[slot=sidebar-menu-button]:p-1.5!"
               render={
@@ -126,6 +122,14 @@ export default function AppSidebar() {
                 </Link>
               }
             />
+            <Button
+              aria-label="ปิดรายการจังหวัด"
+              onClick={toggleSidebar}
+              size="icon"
+              variant="ghost"
+            >
+              <IconLayoutSidebarLeftCollapse />
+            </Button>
           </SidebarMenuItem>
         </SidebarMenu>
         <SidebarGroup className="py-0">
@@ -146,21 +150,33 @@ export default function AppSidebar() {
         </SidebarGroup>
       </SidebarHeader>
       <SidebarContent className="scroll-fade">
-        {yourProvince && (
+        {yourProvince ? (
           <SidebarGroup>
-            <SidebarGroupLabel>
-              จังหวัดของคุณ
-            </SidebarGroupLabel>
+            <SidebarGroupLabel>จังหวัดของคุณ</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                <ProvinceRow
-                  levelLabel={
-                    provinceGroups.find(({ id }) => id === yourProvince.group)
-                      ?.label
-                  }
-                  onOpen={openDetails}
-                  province={yourProvince}
-                />
+                <ProvinceRow onOpen={openDetails} province={yourProvince} />
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ) : (
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    disabled={location.status === "loading"}
+                    onClick={() => locateProvince({ focus: false })}
+                  >
+                    <IconCurrentLocation
+                      aria-hidden="true"
+                      data-icon="inline-start"
+                    />
+                    {location.status === "loading"
+                      ? "กำลังค้นหาจังหวัด…"
+                      : "อนุญาตให้เข้าถึงตำแหน่ง"}
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
@@ -192,9 +208,6 @@ export default function AppSidebar() {
           );
         })}
       </SidebarContent>
-      {/* <SidebarFooter>
-        <LocalWaterSummary openDetails={openDetails} />
-      </SidebarFooter> */}
     </Sidebar>
   );
 }

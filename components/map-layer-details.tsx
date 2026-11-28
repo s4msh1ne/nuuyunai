@@ -65,34 +65,15 @@ import { WaterUseGuide } from "@/components/water-use-guide";
 import { formatMeasurementPeriod } from "@/lib/arsenic-measurements";
 import {
   type MapParameter,
-  type Mine,
-  type MineralTrade,
   type RiverStation,
   type SoilRiceStation,
   useMapData,
 } from "@/lib/map-data";
-import { getMineLabels } from "@/lib/map-layer-labels";
 import { cn } from "@/lib/utils";
 
 const arsenicChartConfig = {
   value: { label: "สารหนู", color: "var(--primary)" },
 } satisfies ChartConfig;
-const tradeChartConfig = {
-  import: { label: "นำเข้า", color: "var(--primary)" },
-  export: { label: "ส่งออก", color: "var(--color-yellow-500)" },
-} satisfies ChartConfig;
-
-const methodColors: Record<Mine["method"], string> = {
-  "in-situ": "#c061ff",
-  heap: "#ffd23f",
-  alluvial: "#8fb3ff",
-  unknown: "#8a9a92",
-};
-const formatTradeValue = (value: number) =>
-  `${value.toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ล้านบาท`;
-const formatTradeWeight = (weight: number) =>
-  `${(weight / 1000).toLocaleString("th-TH", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ตัน`;
-
 function parameterStatus({ exceed, nd, num, std }: MapParameter) {
   if (exceed) return { label: "เกินเกณฑ์" };
   if (!nd && num === std) {
@@ -360,41 +341,6 @@ export function RiverStationDetails({ station }: { station: RiverStation }) {
   );
 }
 
-export function MineDetails({ mine }: { mine: Mine }) {
-  const labels = getMineLabels(mine);
-  const year =
-    typeof mine.year === "number"
-      ? `พ.ศ. ${mine.year + 543}`
-      : mine.year === "2015 or Older"
-        ? "พ.ศ. 2558 หรือก่อนหน้า"
-        : String(mine.year ?? "ไม่ระบุ");
-  return (
-    <div className="grid gap-4">
-      <Item variant="outline">
-        <span
-          aria-hidden="true"
-          className="size-3 rounded-full"
-          style={{ background: methodColors[mine.method] }}
-        />
-        <ItemContent>
-          <ItemTitle>{labels.method}</ItemTitle>
-          <ItemDescription>{labels.metal}</ItemDescription>
-        </ItemContent>
-      </Item>
-      <p className="text-muted-foreground text-sm">
-        {[year, labels.country, mine.state].filter(Boolean).join(" · ")}
-      </p>
-      <p className="text-muted-foreground text-sm">
-        {(mine.basin || mine.subBasin) &&
-          `ลุ่มน้ำ ${[mine.basin, mine.subBasin].filter(Boolean).join(" · ")}`}
-      </p>
-      <p className="text-muted-foreground text-xs">
-        ที่มา: Stimson Center · ภาพดาวเทียม Planet Labs
-      </p>
-    </div>
-  );
-}
-
 export function SoilRiceDetails({ station }: { station: SoilRiceStation }) {
   const samples = [
     { label: "ดิน", params: station.soil, exceeds: station.soilExceed },
@@ -452,142 +398,6 @@ export function SoilRiceDetails({ station }: { station: SoilRiceStation }) {
         เกณฑ์ดินเพื่อการเกษตรอ้างอิงกรมควบคุมมลพิษ ส่วนเกณฑ์ข้าวอ้างอิงประกาศกระทรวงสาธารณสุข
         ปี 2563
       </p>
-    </div>
-  );
-}
-
-export function TradeDetails({ id, data }: { id: string; data: MineralTrade }) {
-  const node = data.nodes.find((item) => item.id === id);
-  const records = data.records.filter((row) => row.node === id);
-  const total = (direction: "import" | "export") =>
-    records
-      .filter((row) => row.direction === direction)
-      .reduce(
-        (sum, row) => ({
-          value: sum.value + row.value,
-          weight: sum.weight + row.weight,
-        }),
-        { value: 0, weight: 0 },
-      );
-  const imports = total("import");
-  const exports = total("export");
-  const summaries = [
-    { label: "นำเข้า", ...imports },
-    { label: "ส่งออก", ...exports },
-  ];
-  const yearly = Array.from(new Set(records.map((row) => row.year)))
-    .sort()
-    .map((year) => ({
-      year,
-      import: records
-        .filter((row) => row.year === year && row.direction === "import")
-        .reduce((sum, row) => sum + row.value, 0),
-      export: records
-        .filter((row) => row.year === year && row.direction === "export")
-        .reduce((sum, row) => sum + row.value, 0),
-    }));
-  const minerals = new Map<string, { value: number; weight: number }>();
-  const countries = new Map<string, number>();
-  for (const row of records) {
-    const current = minerals.get(row.mineral) ?? { value: 0, weight: 0 };
-    current.value += row.value;
-    current.weight += row.weight;
-    minerals.set(row.mineral, current);
-    countries.set(row.country, (countries.get(row.country) ?? 0) + row.value);
-  }
-  return (
-    <div className="grid gap-4">
-      <p className="text-muted-foreground">
-        {node?.type === "border" ? "ด่านชายแดน" : "ท่าเรือหรือสนามบิน"}
-      </p>
-      <div className="grid grid-cols-2 gap-2">
-        {summaries.map(({ label, value, weight }) => (
-          <Card key={label}>
-            <CardHeader>
-              <CardDescription>{label}</CardDescription>
-              <CardTitle className="text-xl tabular-nums">
-                {formatTradeValue(value)}
-              </CardTitle>
-              <CardDescription>{formatTradeWeight(weight)}</CardDescription>
-            </CardHeader>
-          </Card>
-        ))}
-      </div>
-      <ChartContainer className="h-56 w-full" config={tradeChartConfig}>
-        <BarChart data={yearly}>
-          <CartesianGrid vertical={false} />
-          <XAxis axisLine={false} dataKey="year" tickLine={false} />
-          <YAxis
-            axisLine={false}
-            label={{
-              value: "ล้านบาท",
-              angle: -90,
-              position: "insideLeft",
-              style: { fill: "var(--muted-foreground)", textAnchor: "middle" },
-            }}
-            tickFormatter={(value) => Number(value).toLocaleString("th-TH")}
-            tickLine={false}
-            width={52}
-          />
-          <ChartTooltip
-            content={
-              <ChartTooltipContent
-                formatter={(value, name, item) => (
-                  <>
-                    <span>
-                      พ.ศ. {item.payload.year} ·{" "}
-                      {name === "import" ? "นำเข้า" : "ส่งออก"}
-                    </span>
-                    <span>{formatTradeValue(Number(value))}</span>
-                  </>
-                )}
-                hideLabel
-              />
-            }
-          />
-          <Bar
-            dataKey="import"
-            fill="var(--color-import)"
-            radius={3}
-            stackId="trade"
-          />
-          <Bar
-            dataKey="export"
-            fill="var(--color-export)"
-            radius={3}
-            stackId="trade"
-          />
-        </BarChart>
-      </ChartContainer>
-      <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>แร่</TableHead>
-              <TableHead>มูลค่า (ล้านบาท)</TableHead>
-              <TableHead>น้ำหนัก (ตัน)</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {Array.from(minerals, ([name, values]) => (
-              <TableRow key={name}>
-                <TableCell>{name}</TableCell>
-                <TableCell>{formatTradeValue(values.value)}</TableCell>
-                <TableCell>{formatTradeWeight(values.weight)}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-      <p className="text-muted-foreground text-sm">
-        ประเทศคู่ค้าหลัก:{" "}
-        {Array.from(countries)
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, 5)
-          .map(([country]) => country)
-          .join(" · ")}
-      </p>
-      <p className="text-muted-foreground text-xs">ปี 2569 เฉพาะ ม.ค.–ส.ค.</p>
     </div>
   );
 }
