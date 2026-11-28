@@ -124,13 +124,7 @@ export function ResponsiveDialogHeader({
   ...props
 }: ComponentProps<typeof DialogHeader>) {
   return useContext(DrawerMode) ? (
-    <DrawerHeader
-      className={cn(
-        "gap-1.5 p-0 group-data-[swipe-axis=y]/drawer-popup:text-left",
-        className,
-      )}
-      {...props}
-    />
+    <DrawerHeader className={cn("gap-1.5 p-0", className)} {...props} />
   ) : (
     <DialogHeader className={className} {...props} />
   );

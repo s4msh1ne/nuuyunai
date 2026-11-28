@@ -734,7 +734,7 @@ export function AlertsDialog() {
         className="flex max-h-[calc(100dvh-1rem)] flex-col gap-4 overflow-hidden sm:max-w-lg"
         showCloseButton={false}
       >
-        <ResponsiveDialogHeader className="shrink-0 flex-row items-start justify-between">
+        <ResponsiveDialogHeader className="shrink-0 md:flex-row md:items-start md:justify-between">
           <div className="flex min-w-0 flex-col gap-1.5">
             <ResponsiveDialogTitle>การแจ้งเตือนสารหนู</ResponsiveDialogTitle>
             <ResponsiveDialogDescription>
@@ -1256,7 +1256,7 @@ export function ChatDialog() {
         initialFocus={closeButton}
         showCloseButton={false}
       >
-        <ResponsiveDialogHeader className="shrink-0 flex-row items-center gap-3 border-b px-4 py-3.5 text-left sm:px-6">
+        <ResponsiveDialogHeader className="shrink-0 gap-3 border-b px-4 py-3.5 max-md:items-center md:flex-row md:items-center md:px-6 md:text-left">
           <NuuAvatar />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <ResponsiveDialogTitle ref={chatTitle} tabIndex={-1}>
