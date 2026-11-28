@@ -7,9 +7,9 @@ foreach ($province in $provinces) {
 }
 $decomposedSaraAm = [string][char]0x0E4D + [char]0x0E32
 $saraAm = [string][char]0x0E33
-$placeNames = Get-Content -Encoding UTF8 -Raw (Join-Path $root 'backend/data/arsenic_place_names.json') | ConvertFrom-Json
+$placeNames = Get-Content -Encoding UTF8 -Raw (Join-Path $root 'arsenic_dataset/arsenic_place_names.json') | ConvertFrom-Json
 
-$entries = foreach ($row in (Import-Csv -Encoding UTF8 (Join-Path $root 'backend/data/arsenic_dataset.csv'))) {
+$entries = foreach ($row in (Import-Csv -Encoding UTF8 (Join-Path $root 'arsenic_dataset/arsenic_dataset.csv'))) {
   # A station code can refer to different locations in different reports.
   $sourceStationKey = "$($row.source_id):$($row.station_key)"
   $stationName = $placeNames.stationsBySource.PSObject.Properties[$sourceStationKey].Value

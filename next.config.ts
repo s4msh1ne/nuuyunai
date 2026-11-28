@@ -9,9 +9,9 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   outputFileTracingIncludes: {
     "/api/arsenic/chat": [
-      "./backend/data/arsenic_dataset.csv",
-      "./backend/data/station_registry.csv",
-      "./backend/data/source_inventory.csv",
+      "./arsenic_dataset/arsenic_dataset.csv",
+      "./arsenic_dataset/station_registry.csv",
+      "./arsenic_dataset/source_inventory.csv",
     ],
   },
   turbopack: {

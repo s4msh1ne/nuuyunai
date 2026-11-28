@@ -1,4 +1,4 @@
-import placeNames from "@/backend/data/arsenic_place_names.json";
+import placeNames from "@/arsenic_dataset/arsenic_place_names.json";
 import {
   placeFields as fields,
   queryArsenicMeasurements,

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse } from "csv-parse/sync";
 import Decimal from "decimal.js-light";
-import defaultPlaceNames from "@/backend/data/arsenic_place_names.json";
+import defaultPlaceNames from "@/arsenic_dataset/arsenic_place_names.json";
 
 export const queryIntents = [
   "lookup",
@@ -182,7 +182,8 @@ function prepareMeasurement(
 
 async function loadMeasurements() {
   const override = process.env.ARSENIC_DATA_DIR;
-  const directory = override || join(process.cwd(), "backend", "data");
+  const directory =
+    override || join(/* turbopackIgnore: true */ process.cwd(), "arsenic_dataset");
 
   function readDataFile(file: string) {
     // The bundled CSVs are declared in outputFileTracingIncludes.

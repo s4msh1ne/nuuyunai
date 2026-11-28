@@ -1,6 +1,8 @@
 {
   "js/ts.tsdk.path": "./node_modules/typescript",
   "js/ts.experimental.useTsgo": true,
+  "python.terminal.activateEnvironment": false,
+  "python-envs.terminal.autoActivationType": "off",
   "js/ts.preferences.autoImportFileExcludePatterns": [
     "**/.next/**",
     "**/drizzle/meta/**"

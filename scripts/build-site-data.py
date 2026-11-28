@@ -22,14 +22,14 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent.parent
-PEOPLE = ROOT / "backend" / "data" / "peoples_party"
-CACHE = ROOT / "backend" / "data" / ".cache"
+PEOPLE = ROOT / "arsenic_dataset" / "peoples_party"
+CACHE = ROOT / "arsenic_dataset" / ".cache"
 OUTPUT = ROOT / "public" / "map-data"
 PROVINCES = ROOT / "lib" / "thailand-provinces.json"
 PROVINCE_BORDERS = ROOT / "lib" / "thailand-province-borders.json"
 PROVINCE_BOUNDARIES = ROOT / "public" / "thailand-province-boundaries.geojson"
 ARSENIC = ROOT / "lib" / "thailand-arsenic-measurements.json"
-STATION_REGISTRY = ROOT / "backend" / "data" / "station_registry.csv"
+STATION_REGISTRY = ROOT / "arsenic_dataset" / "station_registry.csv"
 
 BOUNDARIES_URL = (
     "https://github.com/GeoThai/boundaries/releases/download/"
