@@ -1,0 +1,23 @@
+managedBy: kuber # See https://npmx.dev/@dmgnr/kuber for documentation.
+name: "nuuyunai"
+services:
+  app:
+    build:
+      context: .
+    restart: always
+    ports:
+      - "nuuyunai.sastify.xyz:3000"
+    env_file:
+      - .env.local
+    cpus: 1.5
+    deploy:
+      resources:
+        reservations:
+          cpus: "0.25"
+          memory: 100M
+        limits:
+          cpus: "1.5"
+          memory: 750M
+    stop_grace_period: 30s
+    environment:
+      - TZ=Asia/Bangkok

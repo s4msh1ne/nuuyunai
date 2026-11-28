@@ -1,0 +1,22 @@
+# Local state and credentials must not enter the build context.
+.git
+.github
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+*.p12
+id_rsa*
+credentials.json
+*.log
+.DS_Store
+node_modules
+.next
+.arsenic
+.ruff_cache
+arsenic_dataset/.cache
+*.tsbuildinfo
+dist
+coverage
