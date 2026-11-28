@@ -1367,7 +1367,7 @@ export function ChatDialog() {
           </MessageScroller>
         </MessageScrollerProvider>
 
-        <DialogFooter className="shrink-0 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:pb-[max(env(safe-area-inset-bottom),calc(0.75rem+var(--drawer-keyboard-inset,0px)))] sm:block sm:px-6">
+        <DialogFooter className="block shrink-0 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:pb-[max(env(safe-area-inset-bottom),calc(0.75rem+var(--drawer-keyboard-inset,0px)))] md:px-6">
           <form
             className="grid gap-2"
             onSubmit={(event) => {
