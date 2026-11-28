@@ -1242,11 +1242,11 @@ export function ChatDialog() {
     <ResponsiveDialog onOpenChange={setOpen} open={open}>
       <ResponsiveDialogTrigger
         render={
-          <RainbowButton aria-label="คุยกับหนูจัง AI" type="button" />
+          <RainbowButton aria-label="คุยกับหนูจัง AI" size="sm" type="button" />
         }
       >
         <Image alt="" height={16} src={mascotIcon} width={16} />
-        คุยกับหนูจัง AI
+        <span className="max-md:hidden">คุยกับหนูจัง</span> AI
       </ResponsiveDialogTrigger>
 
       <ResponsiveDialogContent
@@ -1257,7 +1257,6 @@ export function ChatDialog() {
         showCloseButton={false}
       >
         <ResponsiveDialogHeader className="shrink-0 gap-3 border-b px-4 py-3.5 max-md:items-center md:flex-row md:items-center md:px-6 md:text-left">
-          <NuuAvatar />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <ResponsiveDialogTitle ref={chatTitle} tabIndex={-1}>
               คุยกับหนูจัง AI
@@ -1280,6 +1279,7 @@ export function ChatDialog() {
               variant="ghost"
             >
               <IconPlus />
+              แชทใหม่
             </Button>
           )}
           <ResponsiveDialogClose
@@ -1429,11 +1429,7 @@ export function ChatDialog() {
                 </InputGroupAddon>
               </InputGroup>
             </Field>
-            <p className="flex items-start gap-1.5 text-muted-foreground text-xs leading-relaxed">
-              <IconInfoCircle
-                aria-hidden="true"
-                className="mt-0.5 size-3.5 shrink-0"
-              />
+            <p className="flex items-center justify-center gap-1.5 text-muted-foreground text-xs leading-relaxed">
               ผลตรวจย้อนหลังใช้รับรองความปลอดภัยของน้ำในปัจจุบันไม่ได้
             </p>
           </form>

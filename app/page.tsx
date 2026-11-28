@@ -1051,7 +1051,8 @@ export default function Home() {
           <MapLegend preset={preset} />
           <SidebarTrigger
             aria-label="เปิดรายการจังหวัด"
-            className="absolute top-3 left-3 z-1 size-11 rounded-lg bg-background md:hidden dark:bg-background"
+            className="absolute top-3 left-3 z-1 rounded-lg bg-background md:hidden dark:bg-background"
+            size="icon"
             variant="outline"
           />
         </div>

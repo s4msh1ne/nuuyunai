@@ -37,7 +37,7 @@ export function MapPresets() {
   const { preset, setPreset } = useMapPreset();
 
   return (
-    <div className="no-scrollbar min-w-0 overflow-x-auto px-1 py-1">
+    <div className="no-scrollbar scroll-fade-x min-w-0 overflow-x-auto px-1 py-1">
       <ToggleGroup
         aria-label="เลือกชั้นข้อมูลแผนที่"
         onValueChange={(next) => {
