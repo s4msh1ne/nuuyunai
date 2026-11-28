@@ -1,5 +1,6 @@
 "use client";
 
+import { IconChevronDown } from "@tabler/icons-react";
 import {
   type CSSProperties,
   type PointerEvent,
@@ -14,8 +15,14 @@ import {
   useState,
 } from "react";
 import { MapDialog, type MapDialogState } from "@/components/dialogs";
-import { useMapPreset } from "@/components/map-presets";
+import { type PresetId, useMapPreset } from "@/components/map-presets";
 import { useProvinceMapNavigation } from "@/components/province-map-navigation";
+import { Button } from "@/components/ui/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { arsenicLevelColors } from "@/lib/arsenic-map";
 import {
@@ -47,6 +54,68 @@ const mapLevelColors = {
   risk: "[--map-color-space:oklab] [--map-low:color-mix(in_oklab,var(--color-yellow-500)_78%,white)] [--map-high:color-mix(in_oklab,var(--color-yellow-500)_88%,black)]",
   danger:
     "[--map-color-space:oklab] [--map-low:color-mix(in_oklab,var(--destructive)_93%,black)] [--map-high:color-mix(in_oklab,var(--destructive)_67%,black)] dark:[--map-low:color-mix(in_oklab,var(--destructive)_80%,black)] dark:[--map-high:color-mix(in_oklab,var(--destructive)_63%,black)]",
+};
+const unclassifiedColor =
+  "[--province-fill:color-mix(in_srgb,var(--muted-foreground)_18%,var(--background))]";
+const riverCoverageColor =
+  "[--province-fill:color-mix(in_srgb,var(--primary)_30%,var(--background))]";
+const legendGradient =
+  "bg-[linear-gradient(90deg_in_var(--map-color-space,srgb),var(--map-low),var(--map-high))]";
+const mapLegend: Record<
+  PresetId,
+  {
+    description: string;
+    entries: {
+      label: string;
+      swatch?: string;
+      color?: string;
+      range?: string;
+    }[];
+  }
+> = {
+  arsenic: {
+    description: "ค่าสารหนูสูงสุดที่วัดได้ในน้ำผิวดิน (mg/L)",
+    entries: [
+      ...(["safe", "threshold", "risk", "danger"] as const).map((level) => ({
+        ...levels[level],
+        color: arsenicLevelColors[level],
+      })),
+      { label: "ไม่มีค่าที่วัดเป็นตัวเลข", swatch: unclassifiedColor },
+    ],
+  },
+  rivers: {
+    description: "ตัวเลขคือจำนวนจุดตรวจในแต่ละจังหวัด",
+    entries: [
+      { label: "มีจุดตรวจแม่น้ำชายแดน", swatch: riverCoverageColor },
+      { label: "ไม่มีจุดตรวจในชุดข้อมูล", swatch: unclassifiedColor },
+    ],
+  },
+  people: {
+    description: "สัดส่วนผู้ตรวจที่มีสารหนูรวมเกิน 100 µg/L",
+    entries: [
+      { label: "ต่ำกว่า 5%", swatch: cn(mapLevelColors.safe, legendGradient) },
+      {
+        label: "5% ถึงต่ำกว่า 10%",
+        swatch: cn(mapLevelColors.risk, legendGradient),
+      },
+      { label: "10% ขึ้นไป", swatch: cn(mapLevelColors.danger, legendGradient) },
+      { label: "ไม่มีผลตรวจในชุดข้อมูล", swatch: unclassifiedColor },
+    ],
+  },
+  food: {
+    description: "ผลตรวจพืชผักรายจังหวัด",
+    entries: [
+      {
+        label: "พบพืชผักเกินมาตรฐานไทย",
+        swatch: cn(mapLevelColors.risk, legendGradient),
+      },
+      {
+        label: "ผลตรวจพืชผักไม่เกินมาตรฐานไทย",
+        swatch: cn(mapLevelColors.safe, legendGradient),
+      },
+      { label: "ไม่มีผลตรวจพืชผักในชุดข้อมูล", swatch: unclassifiedColor },
+    ],
+  },
 };
 // The map bounds set the vertical fit and the center of the overview.
 const defaultFullView = { x: 139.356, y: 33.5, width: 360, height: 647 };
@@ -493,7 +562,7 @@ export default function Home() {
         const colorClass = cn(
           "[--province-focus-fill:color-mix(in_srgb,var(--province-fill)_80%,var(--background))]",
           riverStationCount
-            ? "[--province-fill:color-mix(in_srgb,var(--primary)_30%,var(--background))]"
+            ? riverCoverageColor
             : peak
               ? undefined
               : level && level !== "threshold"
@@ -502,7 +571,7 @@ export default function Home() {
                     "[--map-color:color-mix(in_var(--map-color-space,srgb),var(--map-high)_var(--map-strength),var(--map-low))]",
                     "[--province-fill:var(--map-color)]",
                   ]
-                : "[--province-fill:color-mix(in_srgb,var(--muted-foreground)_18%,var(--background))]",
+                : unclassifiedColor,
         );
         const colorStyle:
           | (CSSProperties & {
@@ -1015,11 +1084,7 @@ export default function Home() {
               ))}
             </g>
           </svg>
-          {showBorderRivers && (
-            <p className="pointer-events-none absolute right-3 bottom-3 rounded-md border bg-background px-2.5 py-1.5 text-muted-foreground text-xs">
-              ตัวเลขคือจำนวนจุดตรวจในแต่ละจังหวัด
-            </p>
-          )}
+          <MapLegend preset={preset} />
           <SidebarTrigger
             aria-label="เปิดรายการจังหวัด"
             className="absolute top-3 left-3 z-1 size-11 rounded-lg bg-background md:hidden dark:bg-background"
@@ -1030,5 +1095,50 @@ export default function Home() {
 
       <MapDialog dialog={dialog} setDialog={setDialog} />
     </section>
+  );
+}
+
+function MapLegend({ preset }: { preset: PresetId }) {
+  const { description, entries } = mapLegend[preset];
+
+  return (
+    <Collapsible
+      className="absolute bottom-3 left-3 w-fit max-w-[calc(100%-1.5rem)] rounded-2xl border bg-background shadow-sm"
+      defaultOpen
+    >
+      <CollapsibleTrigger
+        render={<Button className="w-full justify-between" variant="ghost" />}
+      >
+        เกณฑ์สีแผนที่
+        <IconChevronDown
+          aria-hidden="true"
+          className="transition-transform group-aria-expanded/button:rotate-180 motion-reduce:transition-none"
+          data-icon="inline-end"
+        />
+      </CollapsibleTrigger>
+      <CollapsibleContent className="px-3 pt-2 pb-3 text-xs">
+        <p className="text-muted-foreground">{description}</p>
+        <ul className="mt-2 grid gap-1">
+          {entries.map(({ label, swatch, color, range }) => (
+            <li className="flex items-center gap-2" key={label}>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "h-2.5 w-4 shrink-0 rounded-sm border border-foreground/15 bg-(--province-fill)",
+                  swatch,
+                )}
+                style={{ backgroundColor: color }}
+              />
+              <span>
+                {label}{" "}
+                {range && (
+                  <span className="text-muted-foreground">{range}</span>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
