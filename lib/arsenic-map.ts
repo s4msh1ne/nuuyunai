@@ -1,8 +1,8 @@
 import type { Level } from "@/lib/arsenic-measurements";
 
 export const arsenicLevelColors = {
-  danger: "var(--destructive)",
-  risk: "var(--color-yellow-500)",
-  threshold: "var(--primary)",
-  safe: "var(--color-emerald-500)",
+  danger: "var(--map-level-danger)",
+  risk: "var(--map-level-risk)",
+  threshold: "var(--map-level-threshold)",
+  safe: "var(--map-level-safe)",
 } satisfies Record<Level, string>;

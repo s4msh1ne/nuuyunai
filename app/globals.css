@@ -133,6 +133,16 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+:root,
+.dark {
+  --map-level-safe: var(--chart-1);
+  --map-level-threshold: var(--chart-4);
+  --map-level-risk: oklch(0.81 0.115 78);
+  --map-level-danger: color-mix(in oklab, var(--destructive) 80%, black);
+  --map-river-coverage: color-mix(in oklab, var(--chart-2) 44%, var(--background));
+  --map-unclassified: color-mix(in srgb, var(--muted-foreground) 18%, var(--background));
+}
+
 @font-face {
   font-family: "IBM Thai Only";
   src: var(--font-ibm);

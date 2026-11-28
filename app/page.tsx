@@ -49,26 +49,15 @@ const provinceClipPaths = provinces.map(({ code }) => (
   </clipPath>
 ));
 
-const mapLevelColors = {
-  safe: "[--map-low:color-mix(in_srgb,var(--primary)_43%,var(--background))] [--map-high:color-mix(in_srgb,var(--primary)_77%,var(--background))]",
-  risk: "[--map-color-space:oklab] [--map-low:color-mix(in_oklab,var(--color-yellow-500)_78%,white)] [--map-high:color-mix(in_oklab,var(--color-yellow-500)_88%,black)]",
-  danger:
-    "[--map-color-space:oklab] [--map-low:color-mix(in_oklab,var(--destructive)_93%,black)] [--map-high:color-mix(in_oklab,var(--destructive)_67%,black)] dark:[--map-low:color-mix(in_oklab,var(--destructive)_80%,black)] dark:[--map-high:color-mix(in_oklab,var(--destructive)_63%,black)]",
-};
-const unclassifiedColor =
-  "[--province-fill:color-mix(in_srgb,var(--muted-foreground)_18%,var(--background))]";
-const riverCoverageColor =
-  "[--province-fill:color-mix(in_srgb,var(--primary)_30%,var(--background))]";
-const legendGradient =
-  "bg-[linear-gradient(90deg_in_var(--map-color-space,srgb),var(--map-low),var(--map-high))]";
+const unclassifiedColor = "var(--map-unclassified)";
+const riverCoverageColor = "var(--map-river-coverage)";
 const mapLegend: Record<
   PresetId,
   {
     description: string;
     entries: {
       label: string;
-      swatch?: string;
-      color?: string;
+      color: string;
       range?: string;
     }[];
   }
@@ -80,26 +69,23 @@ const mapLegend: Record<
         ...levels[level],
         color: arsenicLevelColors[level],
       })),
-      { label: "ไม่มีค่าที่วัดเป็นตัวเลข", swatch: unclassifiedColor },
+      { label: "ไม่มีค่าที่วัดเป็นตัวเลข", color: unclassifiedColor },
     ],
   },
   rivers: {
     description: "ตัวเลขคือจำนวนจุดตรวจในแต่ละจังหวัด",
     entries: [
-      { label: "มีจุดตรวจแม่น้ำชายแดน", swatch: riverCoverageColor },
-      { label: "ไม่มีจุดตรวจในชุดข้อมูล", swatch: unclassifiedColor },
+      { label: "มีจุดตรวจแม่น้ำชายแดน", color: riverCoverageColor },
+      { label: "ไม่มีจุดตรวจในชุดข้อมูล", color: unclassifiedColor },
     ],
   },
   people: {
     description: "สัดส่วนผู้ตรวจที่มีสารหนูรวมเกิน 100 µg/L",
     entries: [
-      { label: "ต่ำกว่า 5%", swatch: cn(mapLevelColors.safe, legendGradient) },
-      {
-        label: "5% ถึงต่ำกว่า 10%",
-        swatch: cn(mapLevelColors.risk, legendGradient),
-      },
-      { label: "10% ขึ้นไป", swatch: cn(mapLevelColors.danger, legendGradient) },
-      { label: "ไม่มีผลตรวจในชุดข้อมูล", swatch: unclassifiedColor },
+      { label: "ต่ำกว่า 5%", color: arsenicLevelColors.safe },
+      { label: "5% ถึงต่ำกว่า 10%", color: arsenicLevelColors.risk },
+      { label: "10% ขึ้นไป", color: arsenicLevelColors.danger },
+      { label: "ไม่มีผลตรวจในชุดข้อมูล", color: unclassifiedColor },
     ],
   },
   food: {
@@ -107,13 +93,13 @@ const mapLegend: Record<
     entries: [
       {
         label: "พบพืชผักเกินมาตรฐานไทย",
-        swatch: cn(mapLevelColors.risk, legendGradient),
+        color: arsenicLevelColors.risk,
       },
       {
         label: "ผลตรวจพืชผักไม่เกินมาตรฐานไทย",
-        swatch: cn(mapLevelColors.safe, legendGradient),
+        color: arsenicLevelColors.safe,
       },
-      { label: "ไม่มีผลตรวจพืชผักในชุดข้อมูล", swatch: unclassifiedColor },
+      { label: "ไม่มีผลตรวจพืชผักในชุดข้อมูล", color: unclassifiedColor },
     ],
   },
 };
@@ -559,40 +545,18 @@ export default function Home() {
         if (preset === "food" && food?.length)
           level = food.some((sample) => sample.thFail) ? "risk" : "safe";
         const darkLabel = level !== "danger" && level !== "threshold";
-        const colorClass = cn(
-          "[--province-focus-fill:color-mix(in_srgb,var(--province-fill)_80%,var(--background))]",
-          riverStationCount
+        const colorClass =
+          "[--province-focus-fill:color-mix(in_srgb,var(--province-fill)_80%,var(--background))]";
+        const colorStyle = {
+          "--province-fill": riverStationCount
             ? riverCoverageColor
-            : peak
-              ? undefined
-              : level && level !== "threshold"
-                ? [
-                    mapLevelColors[level],
-                    "[--map-color:color-mix(in_var(--map-color-space,srgb),var(--map-high)_var(--map-strength),var(--map-low))]",
-                    "[--province-fill:var(--map-color)]",
-                  ]
-                : unclassifiedColor,
-        );
-        const colorStyle:
-          | (CSSProperties & {
-              "--province-fill"?: string;
-              "--map-strength"?: string;
-            })
-          | undefined = level
-          ? peak
-            ? { "--province-fill": arsenicLevelColors[level] }
-            : {
-                "--map-strength":
-                  preset === "people"
-                    ? "72%"
-                    : level === "risk"
-                      ? "88%"
-                      : "68%",
-              }
-          : undefined;
+            : level
+              ? arsenicLevelColors[level]
+              : unclassifiedColor,
+        } as CSSProperties;
         const labelColorClass = cn(
           darkLabel ? "[--label-ink:black]" : "[--label-ink:white]",
-          (!level || level === "safe") && "dark:[--label-ink:white]",
+          !level && "dark:[--label-ink:white]",
         );
         return {
           province,
@@ -1119,14 +1083,11 @@ function MapLegend({ preset }: { preset: PresetId }) {
       <CollapsibleContent className="px-3 pt-2 pb-3 text-xs">
         <p className="text-muted-foreground">{description}</p>
         <ul className="mt-2 grid gap-1">
-          {entries.map(({ label, swatch, color, range }) => (
+          {entries.map(({ label, color, range }) => (
             <li className="flex items-center gap-2" key={label}>
               <span
                 aria-hidden="true"
-                className={cn(
-                  "h-2.5 w-4 shrink-0 rounded-sm border border-foreground/15 bg-(--province-fill)",
-                  swatch,
-                )}
+                className="h-2.5 w-4 shrink-0 rounded-sm border border-foreground/15"
                 style={{ backgroundColor: color }}
               />
               <span>
