@@ -1244,7 +1244,7 @@ export function ChatDialog() {
       </ResponsiveDialogTrigger>
 
       <ResponsiveDialogContent
-        className="flex h-[min(46rem,calc(100dvh-3rem))] max-w-176 flex-col gap-0 overflow-hidden rounded-3xl p-0 motion-reduce:animate-none"
+        className="flex h-[min(46rem,calc(100dvh-3rem))] flex-col gap-0 overflow-hidden rounded-3xl p-0 motion-reduce:animate-none sm:max-w-176"
         drawerBodyClassName="gap-0 p-0"
         drawerClassName="h-[min(46rem,calc(100dvh-2rem))]"
         initialFocus={closeButton}
