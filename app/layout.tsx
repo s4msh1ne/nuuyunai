@@ -36,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
       lang="th"
     >
-      <body className="flex h-dvh flex-col overflow-hidden">
+      <body className="flex h-dvh flex-col overflow-hidden max-md:relative">
         <SidebarProvider
           className="min-h-0 flex-1"
           style={

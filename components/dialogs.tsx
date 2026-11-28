@@ -41,6 +41,14 @@ import type { PresetId } from "@/components/map-presets";
 import { useProvinceMapNavigation } from "@/components/province-map-navigation";
 import { ProvinceWaterDetails } from "@/components/province-water-details";
 import { RainbowButton } from "@/components/rainbow-button";
+import {
+  ResponsiveDialog,
+  ResponsiveDialogClose,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogTitle,
+  ResponsiveDialogTrigger,
+} from "@/components/responsive-dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -54,16 +62,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { DialogFooter, DialogHeader } from "@/components/ui/dialog";
 import {
   Empty,
   EmptyContent,
@@ -177,30 +176,36 @@ export const MapDialog = memo(function MapDialog({
   }
 
   return (
-    <Dialog
+    <ResponsiveDialog
       onOpenChange={(open) =>
         setDialog((current) => current && { ...current, open })
       }
       open={dialog.open}
     >
-      <DialogContent className="sm:max-w-xl lg:has-data-province-result-details:max-w-7xl">
-        <DialogHeader>
-          <DialogTitle className="font-semibold text-xl">{title}</DialogTitle>
-          {description && <DialogDescription>{description}</DialogDescription>}
+      <ResponsiveDialogContent className="sm:max-w-xl lg:has-data-province-result-details:max-w-7xl">
+        <DialogHeader className="max-md:shrink-0 max-md:pr-10">
+          <ResponsiveDialogTitle className="font-semibold text-xl">
+            {title}
+          </ResponsiveDialogTitle>
+          {description && (
+            <ResponsiveDialogDescription>
+              {description}
+            </ResponsiveDialogDescription>
+          )}
         </DialogHeader>
         <div
-          className="no-scrollbar scroll-fade lg:has-data-province-result-details:mask-none -mx-4 max-h-[60vh] overflow-y-auto px-4 py-1 lg:has-data-province-result-details:max-h-none lg:has-data-province-result-details:overflow-visible"
+          className="no-scrollbar scroll-fade lg:has-data-province-result-details:mask-none -mx-4 max-h-[60vh] min-h-0 overflow-y-auto px-4 py-1 lg:has-data-province-result-details:max-h-none lg:has-data-province-result-details:overflow-visible"
           key={dialog.kind}
         >
           {content}
         </div>
         {dialog.kind === "province" && (
-          <DialogFooter>
+          <DialogFooter className="max-md:shrink-0">
             <FollowProvinceButton code={dialog.province.code} />
           </DialogFooter>
         )}
         {returnProvince && (
-          <DialogFooter>
+          <DialogFooter className="max-md:shrink-0">
             <Button
               onClick={() =>
                 setDialog({
@@ -217,8 +222,8 @@ export const MapDialog = memo(function MapDialog({
             </Button>
           </DialogFooter>
         )}
-      </DialogContent>
-    </Dialog>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
   );
 });
 
@@ -709,8 +714,8 @@ export function AlertsDialog() {
                 : "รับการแจ้งเตือนขณะเปิดเว็บ";
 
   return (
-    <Dialog onOpenChange={changeOpen} open={open}>
-      <DialogTrigger
+    <ResponsiveDialog onOpenChange={changeOpen} open={open}>
+      <ResponsiveDialogTrigger
         onClick={() =>
           setTab(
             preferences.welcomed && preferences.followed.length
@@ -723,19 +728,19 @@ export function AlertsDialog() {
         }
       >
         {preferences.followed.length ? <IconBellRinging /> : <IconBell />}
-      </DialogTrigger>
-      <DialogContent
+      </ResponsiveDialogTrigger>
+      <ResponsiveDialogContent
         className="flex max-h-[calc(100dvh-1rem)] flex-col gap-4 overflow-hidden sm:max-w-lg"
         showCloseButton={false}
       >
         <DialogHeader className="shrink-0 flex-row items-start justify-between">
           <div className="flex min-w-0 flex-col gap-1.5">
-            <DialogTitle>การแจ้งเตือนสารหนู</DialogTitle>
-            <DialogDescription>
+            <ResponsiveDialogTitle>การแจ้งเตือนสารหนู</ResponsiveDialogTitle>
+            <ResponsiveDialogDescription>
               ข่าวและผลตรวจล่าสุดจากจังหวัดที่ติดตาม
-            </DialogDescription>
+            </ResponsiveDialogDescription>
           </div>
-          <DialogClose
+          <ResponsiveDialogClose
             render={
               <Button
                 aria-label="ปิดการแจ้งเตือน"
@@ -745,7 +750,7 @@ export function AlertsDialog() {
             }
           >
             <IconX />
-          </DialogClose>
+          </ResponsiveDialogClose>
         </DialogHeader>
         <Tabs
           className="min-h-0 flex-1 gap-3"
@@ -757,7 +762,10 @@ export function AlertsDialog() {
             <TabsTrigger value="provinces">จังหวัด</TabsTrigger>
             <TabsTrigger value="device">อุปกรณ์</TabsTrigger>
           </TabsList>
-          <TabsContent className="min-h-0" value="provinces">
+          <TabsContent
+            className="min-h-0 max-md:overflow-y-auto"
+            value="provinces"
+          >
             <div className="flex flex-col gap-3">
               <Field>
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -968,8 +976,8 @@ export function AlertsDialog() {
             </ScrollArea>
           </TabsContent>
         </Tabs>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
   );
 }
 
@@ -1113,6 +1121,7 @@ function ReplyContent({
 }
 
 export function ChatDialog() {
+  const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -1224,24 +1233,30 @@ export function ChatDialog() {
   }
 
   return (
-    <Dialog>
-      <DialogTrigger render={<RainbowButton type="button" />}>
+    <ResponsiveDialog onOpenChange={setOpen} open={open}>
+      <ResponsiveDialogTrigger
+        render={
+          <RainbowButton aria-label="คุยกับหนูจัง AI" type="button" />
+        }
+      >
         <Image alt="" height={16} src={mascotIcon} width={16} />
         คุยกับหนูจัง AI
-      </DialogTrigger>
+      </ResponsiveDialogTrigger>
 
-      <DialogContent
-        className="flex h-dvh max-w-full flex-col gap-0 overflow-hidden rounded-none p-0 motion-reduce:animate-none sm:h-[min(46rem,calc(100dvh-3rem))] sm:max-w-176 sm:rounded-3xl"
+      <ResponsiveDialogContent
+        className="flex h-[min(46rem,calc(100dvh-3rem))] max-w-176 flex-col gap-0 overflow-hidden rounded-3xl p-0 motion-reduce:animate-none"
+        drawerBodyClassName="gap-0 p-0"
+        drawerClassName="h-[min(46rem,calc(100dvh-2rem))]"
         initialFocus={closeButton}
         showCloseButton={false}
       >
         <DialogHeader className="shrink-0 flex-row items-center gap-3 border-b px-4 py-3.5 text-left sm:px-6">
           <NuuAvatar />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <DialogTitle>คุยกับหนูจัง AI</DialogTitle>
-            <DialogDescription className="text-xs">
+            <ResponsiveDialogTitle>คุยกับหนูจัง AI</ResponsiveDialogTitle>
+            <ResponsiveDialogDescription className="text-xs">
               ผลตรวจสารหนูและวิธีรับมือ
-            </DialogDescription>
+            </ResponsiveDialogDescription>
           </div>
           {latest && (
             <Button
@@ -1259,7 +1274,7 @@ export function ChatDialog() {
               <IconPlus />
             </Button>
           )}
-          <DialogClose
+          <ResponsiveDialogClose
             render={
               <Button
                 aria-label="ปิดแชต"
@@ -1270,7 +1285,7 @@ export function ChatDialog() {
             }
           >
             <IconX />
-          </DialogClose>
+          </ResponsiveDialogClose>
         </DialogHeader>
 
         <MessageScrollerProvider
@@ -1344,7 +1359,7 @@ export function ChatDialog() {
           </MessageScroller>
         </MessageScrollerProvider>
 
-        <DialogFooter className="shrink-0 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:block sm:px-6">
+        <DialogFooter className="shrink-0 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:pb-[max(env(safe-area-inset-bottom),calc(0.75rem+var(--drawer-keyboard-inset,0px)))] sm:block sm:px-6">
           <form
             className="grid gap-2"
             onSubmit={(event) => {
@@ -1415,7 +1430,7 @@ export function ChatDialog() {
             </p>
           </form>
         </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
   );
 }
