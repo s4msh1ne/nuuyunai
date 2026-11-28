@@ -1,14 +1,12 @@
 "use client";
 
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
-import { IconX } from "@tabler/icons-react";
 import {
   type ComponentProps,
   createContext,
   type ReactNode,
   useContext,
 } from "react";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -90,29 +88,17 @@ export function ResponsiveDialogContent({
         "rounded-b-none [--drawer-inset:0px] motion-reduce:transition-none data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-1rem)]",
         drawerClassName,
       )}
-      initialFocus={initialFocus}
     >
       <div
         className={cn(
-          "relative flex min-h-0 flex-1 flex-col gap-4 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]",
+          "flex min-h-0 flex-1 flex-col gap-4 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]",
           drawerBodyClassName,
         )}
       >
         {children}
-        {showCloseButton && (
-          <DrawerClose
-            render={
-              <Button
-                aria-label="ปิดรายละเอียด"
-                className="absolute top-3 right-4"
-                size="icon"
-                variant="ghost"
-              />
-            }
-          >
-            <IconX />
-          </DrawerClose>
-        )}
+        <DrawerClose className="sr-only focus-visible:not-sr-only focus-visible:self-end">
+          ปิดหน้าต่าง
+        </DrawerClose>
       </div>
     </DrawerContent>
   );
@@ -128,8 +114,7 @@ export function ResponsiveDialogTrigger(
 export function ResponsiveDialogClose(
   props: ComponentProps<typeof DialogClose>,
 ) {
-  const Close = useContext(DrawerMode) ? DrawerClose : DialogClose;
-  return <Close {...props} />;
+  return useContext(DrawerMode) ? null : <DialogClose {...props} />;
 }
 
 export function ResponsiveDialogTitle(

@@ -183,7 +183,7 @@ export const MapDialog = memo(function MapDialog({
       open={dialog.open}
     >
       <ResponsiveDialogContent className="sm:max-w-xl lg:has-data-province-result-details:max-w-7xl">
-        <DialogHeader className="max-md:shrink-0 max-md:pr-10">
+        <DialogHeader className="max-md:shrink-0">
           <ResponsiveDialogTitle className="font-semibold text-xl">
             {title}
           </ResponsiveDialogTitle>
@@ -1126,6 +1126,7 @@ export function ChatDialog() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const input = useRef<HTMLTextAreaElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const chatTitle = useRef<HTMLHeadingElement>(null);
   const activeRequest = useRef<{
     controller: AbortController;
     id: number;
@@ -1135,6 +1136,10 @@ export function ChatDialog() {
   const pending = latest?.reply.status === "pending";
 
   useEffect(() => () => activeRequest.current?.controller.abort(), []);
+
+  function focusChat() {
+    (closeButton.current ?? chatTitle.current)?.focus();
+  }
 
   function stop() {
     const request = activeRequest.current;
@@ -1253,7 +1258,9 @@ export function ChatDialog() {
         <DialogHeader className="shrink-0 flex-row items-center gap-3 border-b px-4 py-3.5 text-left sm:px-6">
           <NuuAvatar />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <ResponsiveDialogTitle>คุยกับหนูจัง AI</ResponsiveDialogTitle>
+            <ResponsiveDialogTitle ref={chatTitle} tabIndex={-1}>
+              คุยกับหนูจัง AI
+            </ResponsiveDialogTitle>
             <ResponsiveDialogDescription className="text-xs">
               ผลตรวจสารหนูและวิธีรับมือ
             </ResponsiveDialogDescription>
@@ -1265,7 +1272,7 @@ export function ChatDialog() {
               onClick={() => {
                 setTurns([]);
                 setDraft("");
-                closeButton.current?.focus();
+                focusChat();
               }}
               size="icon"
               type="button"
@@ -1303,7 +1310,7 @@ export function ChatDialog() {
                   <MessageScrollerItem className="my-auto" messageId="welcome">
                     <ChatWelcome
                       onAsk={(question) => {
-                        closeButton.current?.focus();
+                        focusChat();
                         void ask(question);
                       }}
                     />
@@ -1340,7 +1347,7 @@ export function ChatDialog() {
                           onRetry={
                             turn.id === latest?.id
                               ? () => {
-                                  closeButton.current?.focus();
+                                  focusChat();
                                   void ask(turn.question, turn);
                                 }
                               : undefined
